@@ -1,0 +1,1060 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Contratos Inteligentes · Demo Web3</title>
+<style>
+/* ════════════════════════════════════════════════════════════════════
+   Capa visual · Tema, componentes y responsividad
+   ════════════════════════════════════════════════════════════════════ */
+:root {
+  --fondo: #0b1020;
+  --panel: #141b30;
+  --panel-2: #1b2440;
+  --borde: #263354;
+  --texto: #e8ecf8;
+  --texto-2: #9aa7c7;
+  --acento: #7c5cff;
+  --acento-2: #22d3a5;
+  --peligro: #ff6b7a;
+  --aviso: #ffb84d;
+  --radio: 14px;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", sans-serif;
+  background:
+    radial-gradient(1100px 560px at 85% -10%, rgba(64, 84, 160, .45) 0%, transparent 60%),
+    radial-gradient(900px 520px at -10% 110%, rgba(90, 70, 180, .38) 0%, transparent 55%),
+    var(--fondo);
+  color: var(--texto);
+  min-height: 100vh;
+  line-height: 1.55;
+}
+.contenedor { max-width: 1080px; margin: 0 auto; padding: clamp(16px, 3vw, 32px); }
+
+/* ── Cabecera ── */
+header {
+  display: flex; flex-wrap: wrap; gap: 16px;
+  align-items: center; justify-content: space-between;
+  margin-bottom: clamp(16px, 3vw, 28px);
+}
+.marca { display: flex; align-items: center; gap: 14px; min-width: 0; }
+.logo {
+  font-size: clamp(1.6rem, 4vw, 2.2rem);
+  background: linear-gradient(135deg, var(--acento), var(--acento-2));
+  border-radius: 16px; padding: 8px 12px;
+  box-shadow: 0 8px 24px rgba(124, 92, 255, .35);
+}
+h1 { font-size: clamp(1.35rem, 4.5vw, 2rem); letter-spacing: -.02em; }
+.sub { color: var(--texto-2); font-size: clamp(.82rem, 2.4vw, .95rem); max-width: 52ch; }
+.conexion { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; }
+.chips[hidden] { display: none; }
+.chip {
+  background: var(--panel-2); border: 1px solid var(--borde);
+  border-radius: 999px; padding: 4px 12px; font-size: .8rem; color: var(--texto-2);
+}
+.chip b { color: var(--acento-2); font-weight: 600; }
+
+/* ── Botones ── */
+.boton, .boton-sec, .boton-peligro {
+  border: none; border-radius: 10px; cursor: pointer;
+  font-size: .9rem; font-weight: 600; font-family: inherit;
+  padding: 10px 18px; transition: transform .12s ease, filter .12s ease;
+  white-space: nowrap;
+}
+.boton { background: linear-gradient(135deg, var(--acento), #5a3fe0); color: #fff; }
+.boton-sec { background: var(--panel-2); color: var(--texto); border: 1px solid var(--borde); }
+.boton-peligro { background: linear-gradient(135deg, #e0485f, var(--peligro)); color: #fff; }
+.boton:hover, .boton-sec:hover, .boton-peligro:hover { filter: brightness(1.12); transform: translateY(-1px); }
+.boton:disabled, .boton-sec:disabled, .boton-peligro:disabled { opacity: .45; cursor: not-allowed; transform: none; }
+
+/* ── Paneles y tarjetas ── */
+.panel {
+  background: var(--panel); border: 1px solid var(--borde);
+  border-radius: var(--radio); padding: clamp(16px, 3vw, 24px);
+  margin-bottom: 18px;
+}
+.panel h2 { font-size: clamp(1.05rem, 3vw, 1.25rem); margin-bottom: 10px; }
+.nota { color: var(--texto-2); font-size: .88rem; margin-bottom: 12px; }
+.rejilla {
+  display: grid; gap: 12px;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+}
+.tarjeta {
+  background: var(--panel-2); border: 1px solid var(--borde);
+  border-radius: 12px; padding: 14px 16px;
+  display: flex; flex-direction: column; gap: 4px; min-width: 0;
+}
+.tarjeta .etiqueta { color: var(--texto-2); font-size: .78rem; text-transform: uppercase; letter-spacing: .06em; }
+.tarjeta strong { font-size: clamp(1rem, 2.6vw, 1.15rem); overflow-wrap: anywhere; }
+.insignia {
+  align-self: flex-start; border-radius: 999px; padding: 2px 10px;
+  font-size: .74rem; font-weight: 600;
+}
+.insignia.activa { background: rgba(34, 211, 165, .15); color: var(--acento-2); }
+.insignia.inactiva { background: rgba(255, 107, 122, .15); color: var(--peligro); }
+.insignia.borrada { background: rgba(255, 184, 77, .15); color: var(--aviso); }
+
+/* ── Formularios ── */
+.rejilla-forms {
+  display: grid; gap: 12px;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  align-items: end;
+}
+.campo { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+.campo label { font-size: .8rem; color: var(--texto-2); }
+.campo input, .campo select {
+  background: var(--panel-2); border: 1px solid var(--borde);
+  border-radius: 10px; color: var(--texto); font-family: inherit;
+  font-size: .9rem; padding: 10px 12px; width: 100%;
+}
+.campo input:focus, .campo select:focus { outline: none; border-color: var(--acento); }
+.fila-acciones { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+.grupo-acciones {
+  display: flex; flex-wrap: wrap; gap: 12px;
+  align-items: end; margin-top: 14px;
+}
+.grupo-acciones .campo { flex: 1 1 180px; max-width: 340px; }
+
+/* ── Pestañas ── */
+.pestanas { display: flex; flex-wrap: wrap; gap: 8px; margin: 20px 0; }
+.pestana {
+  background: var(--panel); border: 1px solid var(--borde);
+  border-radius: 999px; color: var(--texto-2); cursor: pointer;
+  font-family: inherit; font-size: .9rem; font-weight: 600;
+  padding: 9px 18px; transition: all .15s ease;
+}
+.pestana:hover { color: var(--texto); }
+.pestana.activa { background: linear-gradient(135deg, var(--acento), #5a3fe0); border-color: transparent; color: #fff; }
+.vista { display: none; }
+.vista.activa { display: block; }
+
+/* ── Productos de la máquina ── */
+.producto { gap: 10px; }
+.cabecera-producto { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+.cabecera-producto strong { font-size: 1rem; overflow-wrap: anywhere; }
+.precio { font-size: 1.05rem; color: var(--acento-2); font-weight: 700; }
+.precio .detalle { color: var(--texto-2); font-weight: 400; font-size: .82rem; }
+.compra { display: flex; gap: 8px; }
+.compra input {
+  flex: 1; min-width: 0; background: var(--fondo); border: 1px solid var(--borde);
+  border-radius: 10px; color: var(--texto); font-family: inherit; font-size: .85rem;
+  padding: 9px 10px;
+}
+.compra input:focus { outline: none; border-color: var(--acento); }
+
+/* ── Tablas ── */
+.tabla-envoltorio { overflow-x: auto; border: 1px solid var(--borde); border-radius: 12px; }
+table { border-collapse: collapse; width: 100%; min-width: 640px; font-size: .85rem; }
+th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--borde); vertical-align: top; }
+th { background: var(--panel-2); color: var(--texto-2); font-weight: 600; white-space: nowrap; }
+td { color: var(--texto); overflow-wrap: anywhere; }
+tr:last-child td { border-bottom: none; }
+
+/* ── Banner, registro y toasts ── */
+.banner {
+  background: rgba(255, 184, 77, .12); border: 1px solid rgba(255, 184, 77, .4);
+  border-radius: var(--radio); color: #ffd9a3;
+  padding: 14px 18px; margin-bottom: 18px; font-size: .9rem;
+}
+.banner.rojo { background: rgba(255, 107, 122, .12); border-color: rgba(255, 107, 122, .4); color: #ffc2c9; }
+#listaRegistro { list-style: none; display: flex; flex-direction: column; gap: 8px; max-height: 260px; overflow-y: auto; }
+#listaRegistro li {
+  background: var(--panel-2); border-left: 3px solid var(--borde);
+  border-radius: 8px; font-size: .84rem; color: var(--texto-2); padding: 8px 12px;
+  overflow-wrap: anywhere;
+}
+#listaRegistro li.ok { border-left-color: var(--acento-2); }
+#listaRegistro li.error { border-left-color: var(--peligro); color: #ffc2c9; }
+#listaRegistro a { color: var(--acento-2); }
+#zonaToasts { position: fixed; right: 16px; bottom: 16px; display: flex; flex-direction: column; gap: 10px; z-index: 50; max-width: min(360px, calc(100vw - 32px)); }
+.toast {
+  background: var(--panel-2); border: 1px solid var(--borde); border-radius: 12px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, .45); color: var(--texto);
+  font-size: .88rem; padding: 12px 16px; animation: aparecer .25s ease;
+  overflow-wrap: anywhere;
+}
+.toast.ok { border-color: var(--acento-2); }
+.toast.error { border-color: var(--peligro); }
+@keyframes aparecer { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+/* ── Pie ── */
+footer { color: var(--texto-2); font-size: .8rem; text-align: center; padding: 22px 0 6px; }
+
+/* ── Responsividad extra ── */
+@media (max-width: 640px) {
+  header { flex-direction: column; align-items: stretch; }
+  .conexion { align-items: stretch; }
+  .chips { justify-content: flex-start; }
+  .grupo-acciones .campo { max-width: none; }
+  .compra { flex-direction: column; }
+}
+</style>
+</head>
+<body>
+<div class="contenedor">
+
+  <!-- ══════════ Cabecera ══════════ -->
+  <header>
+    <div class="marca">
+      <span class="logo">⛓️</span>
+      <div>
+        <h1>Contratos Inteligentes · Demo Web3</h1>
+        <p class="sub">Máquina expendedora, token ERC-20 y almacenamiento on-chain, con interfaz conectada a MetaMask.</p>
+      </div>
+    </div>
+    <div class="conexion">
+      <div class="chips" id="chipsRed" hidden>
+        <span class="chip" id="chipRed">Red: …</span>
+        <span class="chip" id="chipCuenta">Cuenta: …</span>
+      </div>
+      <button class="boton" id="btnConectar">🦊 Conectar cartera</button>
+    </div>
+  </header>
+
+  <div id="banner" class="banner" hidden></div>
+
+  <!-- ══════════ Panel de direcciones ══════════ -->
+  <section class="panel" id="panelDirecciones">
+    <h2>🔌 Conexión con los contratos</h2>
+    <p class="nota">Despliega los 3 contratos en Remix, copia aquí sus direcciones y pulsa <b>Guardar</b>. Se recuerdan en tu navegador (localStorage).</p>
+    <div class="rejilla-forms">
+      <div class="campo">
+        <label for="dirToken">Token ERC-20 · <code>MiToken</code></label>
+        <input id="dirToken" placeholder="0x…" autocomplete="off" spellcheck="false">
+      </div>
+      <div class="campo">
+        <label for="dirAlmacen">Almacenamiento · <code>AlmacenamientoDatos</code></label>
+        <input id="dirAlmacen" placeholder="0x…" autocomplete="off" spellcheck="false">
+      </div>
+      <div class="campo">
+        <label for="dirMaquina">Máquina · <code>MaquinaExpendedora</code></label>
+        <input id="dirMaquina" placeholder="0x…" autocomplete="off" spellcheck="false">
+      </div>
+    </div>
+    <div class="fila-acciones">
+      <button class="boton" id="btnGuardarDirecciones">💾 Guardar direcciones</button>
+      <button class="boton-sec" id="btnRefrescar">🔄 Refrescar datos</button>
+    </div>
+  </section>
+
+  <!-- ══════════ Pestañas ══════════ -->
+  <nav class="pestanas" aria-label="Secciones">
+    <button class="pestana activa" data-vista="maquina">🥤 Máquina expendedora</button>
+    <button class="pestana" data-vista="token">🪙 Token ERC-20</button>
+    <button class="pestana" data-vista="almacen">🗄️ Almacenamiento</button>
+  </nav>
+
+  <!-- ══════════ Vista: Máquina expendedora ══════════ -->
+  <section class="vista activa" id="vista-maquina">
+    <div class="panel">
+      <h2>🥤 Catálogo de productos</h2>
+      <div class="rejilla" style="margin-bottom:14px">
+        <div class="tarjeta"><span class="etiqueta">Productos creados</span><strong id="maqTotal">—</strong></div>
+        <div class="tarjeta"><span class="etiqueta">Ganancias del propietario</span><strong id="maqGanancias">—</strong></div>
+        <div class="tarjeta"><span class="etiqueta">Saldo del contrato</span><strong id="maqSaldo">—</strong></div>
+        <div class="tarjeta"><span class="etiqueta">Mi cambio pendiente</span><strong id="maqCambio">—</strong></div>
+      </div>
+      <div id="listaProductos" class="rejilla">
+        <p class="nota">Conecta la cartera y guarda la dirección de la máquina para ver el catálogo.</p>
+      </div>
+      <p class="nota" style="margin-top:10px">💡 Paga el precio exacto o de más: si sobra ETH, quedará como <b>cambio pendiente</b> y lo reclamas con el botón de abajo (patrón <i>pull payments</i>).</p>
+      <div class="grupo-acciones">
+        <div class="campo" style="max-width:220px">
+          <label for="cambioInfo">Reclamar mi cambio</label>
+          <button class="boton-sec" id="btnReclamarCambio">🪙 Reclamar cambio pendiente</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel" id="maqAdmin" hidden>
+      <h2>🛠️ Panel del propietario de la máquina</h2>
+      <p class="nota">Estas funciones solo las puede ejecutar la dirección propietaria del contrato.</p>
+      <form id="formCrearProducto">
+        <p class="nota"><b>Crear producto nuevo</b></p>
+        <div class="rejilla-forms">
+          <div class="campo"><label for="nuevoNombre">Nombre</label><input id="nuevoNombre" placeholder="Refresco de cola" required></div>
+          <div class="campo"><label for="nuevoPrecio">Precio (ETH)</label><input id="nuevoPrecio" inputmode="decimal" placeholder="0.01" required></div>
+          <div class="campo"><label for="nuevoStock">Stock inicial</label><input id="nuevoStock" inputmode="numeric" placeholder="10" required></div>
+          <div class="campo"><button type="submit" class="boton">➕ Crear producto</button></div>
+        </div>
+      </form>
+      <form id="formAdminProducto" style="margin-top:16px">
+        <p class="nota"><b>Administrar producto existente</b></p>
+        <div class="rejilla-forms">
+          <div class="campo"><label for="adminId">Id del producto</label><input id="adminId" inputmode="numeric" placeholder="1" required></div>
+          <div class="campo"><label for="adminAccion">Acción</label>
+            <select id="adminAccion">
+              <option value="reponer">Reponer stock</option>
+              <option value="precio">Cambiar precio (ETH)</option>
+              <option value="activar">Activar venta</option>
+              <option value="desactivar">Desactivar venta</option>
+            </select>
+          </div>
+          <div class="campo"><label for="adminValor">Cantidad / precio</label><input id="adminValor" inputmode="decimal" placeholder="5"></div>
+          <div class="campo"><button type="submit" class="boton-sec">✅ Ejecutar</button></div>
+        </div>
+      </form>
+      <div class="fila-acciones">
+        <button class="boton-peligro" id="btnRetirarGanancias">💰 Retirar ganancias acumuladas</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════ Vista: Token ══════════ -->
+  <section class="vista" id="vista-token">
+    <div class="panel">
+      <h2>🪙 Datos del token</h2>
+      <div class="rejilla">
+        <div class="tarjeta"><span class="etiqueta">Nombre</span><strong id="tokNombre">—</strong></div>
+        <div class="tarjeta"><span class="etiqueta">Símbolo</span><strong id="tokSimbolo">—</strong></div>
+        <div class="tarjeta"><span class="etiqueta">Mi balance</span><strong id="tokBalance">—</strong></div>
+        <div class="tarjeta"><span class="etiqueta">Suministro total</span><strong id="tokTotal">—</strong></div>
+        <div class="tarjeta"><span class="etiqueta">Suministro máximo</span><strong id="tokMaximo">—</strong></div>
+      </div>
+    </div>
+    <div class="panel">
+      <h2>🔁 Acciones con el token</h2>
+      <form id="formTransferir">
+        <p class="nota"><b>Transferir tokens</b></p>
+        <div class="rejilla-forms">
+          <div class="campo"><label for="transDestino">Destinatario</label><input id="transDestino" placeholder="0x…" spellcheck="false"></div>
+          <div class="campo"><label for="transCantidad">Cantidad (tokens)</label><input id="transCantidad" inputmode="decimal" placeholder="10"></div>
+          <div class="campo"><button type="submit" class="boton-sec">📨 Transferir</button></div>
+        </div>
+      </form>
+      <form id="formQuemar" style="margin-top:16px">
+        <p class="nota"><b>Quemar tokens de mi balance</b> (redujo el suministro total)</p>
+        <div class="rejilla-forms">
+          <div class="campo"><label for="quemarCantidad">Cantidad a quemar</label><input id="quemarCantidad" inputmode="decimal" placeholder="5"></div>
+          <div class="campo"><button type="submit" class="boton-peligro">🔥 Quemar</button></div>
+        </div>
+      </form>
+      <form id="formAprobar" style="margin-top:16px">
+        <p class="nota"><b>Aprobar gasto a otra dirección</b> (permite que gaste tus tokens)</p>
+        <div class="rejilla-forms">
+          <div class="campo"><label for="aprGastador">Gastador</label><input id="aprGastador" placeholder="0x…" spellcheck="false"></div>
+          <div class="campo"><label for="aprCantidad">Cantidad aprobada</label><input id="aprCantidad" inputmode="decimal" placeholder="100"></div>
+          <div class="campo"><button type="submit" class="boton-sec">✍️ Aprobar</button></div>
+        </div>
+      </form>
+      <form id="formEmitir" hidden style="margin-top:16px">
+        <p class="nota"><b>🛠️ Emitir nuevos tokens</b> · Solo el propietario, sin superar el suministro máximo.</p>
+        <div class="rejilla-forms">
+          <div class="campo"><label for="emDestino">Destinatario</label><input id="emDestino" placeholder="0x…" spellcheck="false"></div>
+          <div class="campo"><label for="emCantidad">Cantidad a acuñar</label><input id="emCantidad" inputmode="decimal" placeholder="1000"></div>
+          <div class="campo"><button type="submit" class="boton">✨ Emitir</button></div>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <!-- ══════════ Vista: Almacenamiento ══════════ -->
+  <section class="vista" id="vista-almacen">
+    <div class="panel">
+      <h2>🗄️ Datos del registro</h2>
+      <div class="rejilla">
+        <div class="tarjeta"><span class="etiqueta">Entradas totales</span><strong id="almTotal">—</strong></div>
+        <div class="tarjeta"><span class="etiqueta">Entradas activas</span><strong id="almActivas">—</strong></div>
+        <div class="tarjeta"><span class="etiqueta">Máx. caracteres por valor</span><strong id="almMax">—</strong></div>
+      </div>
+    </div>
+    <div class="panel">
+      <h2>✍️ Guardar / actualizar datos</h2>
+      <p class="nota">Guardar una clave que ya existe y está activa <b>actualiza</b> su valor. Máximo 280 caracteres.</p>
+      <form id="formGuardar">
+        <div class="rejilla-forms">
+          <div class="campo"><label for="guardarClave">Clave</label><input id="guardarClave" placeholder="favorito" required></div>
+          <div class="campo"><label for="guardarValor">Valor</label><input id="guardarValor" placeholder="pizza con piña 🍍" required></div>
+          <div class="campo"><button type="submit" class="boton">💾 Guardar</button></div>
+        </div>
+      </form>
+    </div>
+    <div class="panel">
+      <h2>🔎 Consultar y eliminar</h2>
+      <div class="grupo-acciones">
+        <div class="campo"><label for="buscarClave">Buscar por clave</label><input id="buscarClave" placeholder="favorito"></div>
+        <div class="campo"><button class="boton-sec" id="btnBuscarClave">🔍 Buscar</button></div>
+        <div class="campo"><label for="obtenerId">Obtener por id</label><input id="obtenerId" inputmode="numeric" placeholder="1"></div>
+        <div class="campo"><button class="boton-sec" id="btnObtenerId">📄 Obtener</button></div>
+      </div>
+      <div class="grupo-acciones">
+        <div class="campo"><label for="listarIndice">Página de entradas: desde el índice</label><input id="listarIndice" inputmode="numeric" placeholder="0"></div>
+        <div class="campo"><label for="listarCantidad">Cantidad</label><input id="listarCantidad" inputmode="numeric" placeholder="5"></div>
+        <div class="campo"><button class="boton-sec" id="btnListar">📚 Listar</button></div>
+      </div>
+      <div id="almacenResultados" style="margin-top:16px">
+        <p class="nota">Los resultados de las consultas aparecerán aquí.</p>
+      </div>
+      <div class="grupo-acciones">
+        <div class="campo"><label for="eliminarId">Eliminar entrada (id)</label><input id="eliminarId" inputmode="numeric" placeholder="1"></div>
+        <div class="campo"><button class="boton-peligro" id="btnEliminar">🗑️ Eliminar</button></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════ Registro de actividad ══════════ -->
+  <section class="panel" id="registro">
+    <h2>📜 Registro de actividad</h2>
+    <ul id="listaRegistro"><li>Esperando la primera acción…</li></ul>
+  </section>
+
+  <footer>
+    <p>Proyecto educativo de contratos inteligentes (Solidity + OpenZeppelin). Verifica siempre en redes de prueba; no lo uses en producción sin auditoría. 🎓</p>
+  </footer>
+</div>
+
+<div id="zonaToasts" aria-live="polite"></div>
+<script src="https://cdn.jsdelivr.net/npm/ethers@6.13.5/dist/ethers.umd.min.js"></script>
+<script>
+'use strict';
+
+/* ════════════════════════════════════════════════════════════════════
+   CAPA 0 · Utilidades generales
+   ════════════════════════════════════════════════════════════════════ */
+const $ = (sel) => document.querySelector(sel);
+const acortar = (dir) => (dir ? `${dir.slice(0, 6)}…${dir.slice(-4)}` : '—');
+const escapar = (texto) => String(texto)
+  .replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
+  .replaceAll('"', '&quot;').replaceAll("'", '&#39;');
+
+function toast(mensaje, tipo = 'info') {
+  const caja = document.createElement('div');
+  caja.className = `toast ${tipo === 'ok' ? 'ok' : tipo === 'error' ? 'error' : ''}`;
+  caja.textContent = mensaje;
+  $('#zonaToasts').appendChild(caja);
+  setTimeout(() => caja.remove(), 5200);
+}
+
+function log(mensaje, tipo = 'info', hashTx = null) {
+  const lista = $('#listaRegistro');
+  const item = document.createElement('li');
+  if (tipo === 'ok') item.className = 'ok';
+  if (tipo === 'error') item.className = 'error';
+  const hora = new Date().toLocaleTimeString('es');
+  item.innerHTML = `[${hora}] ${escapar(mensaje)}${hashTx ? ` · <a href="${urlExplorer(hashTx)}" target="_blank" rel="noopener">ver tx ↗</a>` : ''}`;
+  if (lista.firstChild?.textContent?.startsWith('Esperando')) lista.innerHTML = '';
+  lista.prepend(item);
+}
+
+function textoError(e) {
+  const original = e?.info?.error?.message || e?.shortMessage || e?.message || 'Error desconocido';
+  if (e?.code === 'ACTION_REJECTED' || /user rejected|denied/i.test(original)) {
+    return 'Cancelaste la transacción en la cartera.';
+  }
+  return original.replace('execution reverted: ', '').slice(0, 240);
+}
+
+function mostrarBanner(html, rojo = false) {
+  const banner = $('#banner');
+  banner.hidden = false;
+  banner.className = `banner ${rojo ? 'rojo' : ''}`;
+  banner.innerHTML = html;
+}
+
+/* ════════════════════════════════════════════════════════════════════
+   CAPA 1 · Configuración (ABIs reales generados por solc + redes)
+   ════════════════════════════════════════════════════════════════════ */
+const ABIS = {
+  token: [{"inputs":[{"internalType":"string","name":"nombre","type":"string"},{"internalType":"string","name":"simbolo","type":"string"},{"internalType":"uint256","name":"suministroInicial","type":"uint256"},{"internalType":"uint256","name":"_suministroMaximo","type":"uint256"}],"stateMutability":"nonpayable","type":"constructor"},{"inputs":[{"internalType":"address","name":"spender","type":"address"},{"internalType":"uint256","name":"allowance","type":"uint256"},{"internalType":"uint256","name":"needed","type":"uint256"}],"name":"ERC20InsufficientAllowance","type":"error"},{"inputs":[{"internalType":"address","name":"sender","type":"address"},{"internalType":"uint256","name":"balance","type":"uint256"},{"internalType":"uint256","name":"needed","type":"uint256"}],"name":"ERC20InsufficientBalance","type":"error"},{"inputs":[{"internalType":"address","name":"approver","type":"address"}],"name":"ERC20InvalidApprover","type":"error"},{"inputs":[{"internalType":"address","name":"receiver","type":"address"}],"name":"ERC20InvalidReceiver","type":"error"},{"inputs":[{"internalType":"address","name":"sender","type":"address"}],"name":"ERC20InvalidSender","type":"error"},{"inputs":[{"internalType":"address","name":"spender","type":"address"}],"name":"ERC20InvalidSpender","type":"error"},{"inputs":[{"internalType":"uint256","name":"suministroActual","type":"uint256"},{"internalType":"uint256","name":"cantidad","type":"uint256"},{"internalType":"uint256","name":"suministroMaximo","type":"uint256"}],"name":"LimiteSuministroExcedido","type":"error"},{"inputs":[{"internalType":"address","name":"owner","type":"address"}],"name":"OwnableInvalidOwner","type":"error"},{"inputs":[{"internalType":"address","name":"account","type":"address"}],"name":"OwnableUnauthorizedAccount","type":"error"},{"anonymous":false,"inputs":[{"indexed":true,"internalType":"address","name":"owner","type":"address"},{"indexed":true,"internalType":"address","name":"spender","type":"address"},{"indexed":false,"internalType":"uint256","name":"value","type":"uint256"}],"name":"Approval","type":"event"},{"anonymous":false,"inputs":[{"indexed":true,"internalType":"address","name":"previousOwner","type":"address"},{"indexed":true,"internalType":"address","name":"newOwner","type":"address"}],"name":"OwnershipTransferred","type":"event"},{"anonymous":false,"inputs":[{"indexed":true,"internalType":"address","name":"destino","type":"address"},{"indexed":false,"internalType":"uint256","name":"cantidad","type":"uint256"},{"indexed":false,"internalType":"address","name":"emitidoPor","type":"address"}],"name":"TokensEmitidos","type":"event"},{"anonymous":false,"inputs":[{"indexed":true,"internalType":"address","name":"cuenta","type":"address"},{"indexed":false,"internalType":"uint256","name":"cantidad","type":"uint256"}],"name":"TokensQuemados","type":"event"},{"anonymous":false,"inputs":[{"indexed":true,"internalType":"address","name":"from","type":"address"},{"indexed":true,"internalType":"address","name":"to","type":"address"},{"indexed":false,"internalType":"uint256","name":"value","type":"uint256"}],"name":"Transfer","type":"event"},{"inputs":[{"internalType":"address","name":"owner","type":"address"},{"internalType":"address","name":"spender","type":"address"}],"name":"allowance","outputs":[{"internalType":"uint256","name":"","type":"uint256"}],"stateMutability":"view","type":"function"},{"inputs":[{"internalType":"address","name":"spender","type":"address"},{"internalType":"uint256","name":"value","type":"uint256"}],"name":"approve","outputs":[{"internalType":"bool","name":"","type":"bool"}],"stateMutability":"nonpayable","type":"function"},{"inputs":[{"internalType":"address","name":"account","type":"address"}],"name":"balanceOf","outputs":[{"internalType":"uint256","name":"","type":"uint256"}],"stateMutability":"view","type":"function"},{"inputs":[{"internalType":"uint256","name":"value","type":"uint256"}],"name":"burn","outputs":[],"stateMutability":"nonpayable","type":"function"},{"inputs":[{"internalType":"address","name":"account","type":"address"},{"internalType":"uint256","name":"value","type":"uint256"}],"name":"burnFrom","outputs":[],"stateMutability":"nonpayable","type":"function"},{"inputs":[],"name":"decimals","outputs":[{"internalType":"uint8","name":"","type":"uint8"}],"stateMutability":"view","type":"function"},{"inputs":[{"internalType":"address","name":"destino","type":"address"},{"internalType":"uint256","name":"cantidad","type":"uint256"}],"name":"emitir","outputs":[],"stateMutability":"nonpayable","type":"function"},{"inputs":[],"name":"name","outputs":[{"internalType":"string","name":"","type":"string"}],"stateMutability":"view","type":"function"},{"inputs":[],"name":"owner","outputs":[{"internalType":"address","name":"","type":"address"}],"stateMutability":"view","type":"function"},{"inputs":[{"internalType":"uint256","name":"cantidad","type":"uint256"}],"name":"quemar","outputs":[],"stateMutability":"nonpayable","type":"function"},{"inputs":[{"internalType":"address","name":"cuenta","type":"address"},{"internalType":"uint256","name":"cantidad","type":"uint256"}],"name":"quemarDesde","outputs":[],"stateMutability":"nonpayable","type":"function"},{"inputs":[],"name":"renounceOwnership","outputs":[],"stateMutability":"nonpayable","type":"function"},{"inputs":[],"name":"suministroMaximo","outputs":[{"internalType":"uint256","name":"","type":"uint256"}],"stateMutability":"view","type":"function"},{"inputs":[],"name":"symbol","outputs":[{"internalType":"string","name":"","type":"string"}],"stateMutability":"view","type":"function"},{"inputs":[],"name":"totalSupply","outputs":[{"internalType":"uint256","name":"","type":"uint256"}],"stateMutability":"view","type":"function"},{"inputs":[{"internalType":"address","name":"to","type":"address"},{"internalType":"uint256","name":"value","type":"uint256"}],"name":"transfer","outputs":[{"internalType":"bool","name":"","type":"bool"}],"stateMutability":"nonpayable","type":"function"},{"inputs":[{"internalType":"address","name":"from","type":"address"},{"internalType":"address","name":"to","type":"address"},{"internalType":"uint256","name":"value","type":"uint256"}],"name":"transferFrom","outputs":[{"internalType":"bool","name":"","type":"bool"}],"stateMutability":"nonpayable","type":"function"},{"inputs":[{"internalType":"address","name":"newOwner","type":"address"}],"name":"transferOwnership","outputs":[],"stateMutability":"nonpayable","type":"function"}],
+  almacenamiento: [{"inputs":[],"stateMutability":"nonpayable","type":"constructor"},{"inputs":[],"name":"ClaveVacia","type":"error"},{"inputs":[{"internalType":"uint256","name":"id","type":"uint256"}],"name":"EntradaInexistente","type":"error"},{"inputs":[{"internalType":"address","name":"owner","type":"address"}],"name":"OwnableInvalidOwner","type":"error"},{"inputs":[{"internalType":"address","name":"account","type":"address"}],"name":"OwnableUnauthorizedAccount","type":"error"},{"inputs":[{"internalType":"address","name":"quien","type":"address"},{"internalType":"address","name":"autor","type":"address"}],"name":"SinPermisoParaEliminar","type":"error"},{"inputs":[{"internalType":"uint256","name":"longitud","type":"uint256"},{"internalType":"uint256","name":"longitudMaxima","type":"uint256"}],"name":"ValorDemasiadoLargo","type":"error"},{"inputs":[],"name":"ValorVacio","type":"error"},{"anonymous":false,"inputs":[{"indexed":true,"internalType":"uint256","name":"id","type":"uint256"},{"indexed":false,"internalType":"string","name":"valorNuevo","type":"string"},{"indexed":false,"internalType":"address","name":"autor","type":"address"}],"name":"EntradaActualizada","type":"event"},{"anonymous":false,"inputs":[{"indexed":true,"internalType":"uint256","name":"id","type":"uint256"},{"indexed":false,"internalType":"address","name":"eliminadaPor","type":"address"}],"name":"EntradaEliminada","type":"event"},{"anonymous":false,"inputs":[{"indexed":true,"internalType":"uint256","name":"id","type":"uint256"},{"indexed":false,"internalType":"string","name":"clave","type":"string"},{"indexed":true,"internalType":"address","name":"autor","type":"address"}],"name":"EntradaGuardada","type":"event"},{"anonymous":false,"inputs":[{"indexed":true,"internalType":"address","name":"previousOwner","type":"address"},{"indexed":true,"internalType":"address","name":"newOwner","type":"address"}],"name":"OwnershipTransferred","type":"event"},{"inputs":[],"name":"LONGITUD_MAXIMA_VALOR","outputs":[{"internalType":"uint256","name":"","type":"uint256"}],"stateMutability":"view","type":"function"},{"inputs":[{"internalType":"string","name":"clave","type":"string"}],"name":"buscarPorClave","outputs":[{"components":[{"internalType":"uint256","name":"id","type":"uint256"},{"internalType":"string","name":"clave","type":"string"},{"internalType":"string","name":"valor","type":"string"},{"internalType":"address","name":"autor","type":"address"},{"internalType":"uint64","name":"creadoEn","type":"uint64"},{"internalType":"uint64","name":"actualizadoEn","type":"uint64"},{"internalType":"bool","name":"activa","type":"bool"}],"internalType":"struct AlmacenamientoDatos.Entrada","name":"","type":"tuple"}],"stateMutability":"view","type":"function"},{"inputs":[{"internalType":"uint256","name":"id","type":"uint256"}],"name":"eliminar","outputs":[],"stateMutability":"nonpayable","type":"function"},{"inputs":[],"name":"entradasActivas","outputs":[{"internalType":"uint256","name":"","type":"uint256"}],"stateMutability":"view","type":"function"},{"inputs":[{"internalType":"address","name":"autor","type":"address"},{"internalType":"uint256","name":"indice","type":"uint256"},{"internalType":"uint256","name":"cantidad","type":"uint256"}],"name":"entradasDe","outputs":[{"components":[{"internalType":"uint256","name":"id","type":"uint256"},{"internalType":"string","name":"clave","type":"string"},{"internalType":"string","name":"valor","type":"string"},{"internalType":"address","name":"autor","type":"address"},{"internalType":"uint64","name":"creadoEn","type":"uint64"},{"internalType":"uint64","name":"actualizadoEn","type":"uint64"},{"internalType":"bool","name":"activa","type":"bool"}],"internalType":"struct AlmacenamientoDatos.Entrada[]","name":"","type":"tuple[]"}],"stateMutability":"view","type":"function"},{"inputs":[{"internalType":"address","name":"","type":"address"}],"name":"escriturasPorAutor","outputs":[{"internalType":"uint256","name":"","type":"uint256"}],"stateMutability":"view","type":"function"},{"inputs":[{"internalType":"string","name":"clave","type":"string"},{"internalType":"string","name":"valor","type":"string"}],"name":"guardar","outputs":[{"internalType":"uint256","name":"id","type":"uint256"}],"stateMutability":"nonpayable","type":"function"},{"inputs":[{"internalType":"uint256","name":"indice","type":"uint256"},{"internalType":"uint256","name":"cantidad","type":"uint256"}],"name":"listar","outputs":[{"components":[{"internalType":"uint256","name":"id","type":"uint256"},{"internalType":"string","name":"clave","type":"string"},{"internalType":"string","name":"valor","type":"string"},{"internalType":"address","name":"autor","type":"address"},{"internalType":"uint64","name":"creadoEn","type":"uint64"},{"internalType":"uint64","name":"actualizadoEn","type":"uint64"},{"internalType":"bool","name":"activa","type":"bool"}],"internalType":"struct AlmacenamientoDatos.Entrada[]","name":"","type":"tuple[]"}],"stateMutability":"view","type":"function"},{"inputs":[{"internalType":"uint256","name":"id","type":"uint256"}],"name":"obtener","outputs":[{"components":[{"internalType":"uint256","name":"id","type":"uint256"},{"internalType":"string","name":"clave","type":"string"},{"internalType":"string","name":"valor","type":"string"},{"internalType":"address","name":"autor","type":"address"},{"internalType":"uint64","name":"creadoEn","type":"uint64"},{"internalType":"uint64","name":"actualizadoEn","type":"uint64"},{"internalType":"bool","name":"activa","type":"bool"}],"internalType":"struct AlmacenamientoDatos.Entrada","name":"","type":"tuple"}],"stateMutability":"view","type":"function"},{"inputs":[],"name":"owner","outputs":[{"internalType":"address","name":"","type":"address"}],"stateMutability":"view","type":"function"},{"inputs":[],"name":"renounceOwnership","outputs":[],"stateMutability":"nonpayable","type":"function"},{"inputs":[],"name":"totalEntradas","outputs":[{"internalType":"uint256","name":"","type":"uint256"}],"stateMutability":"view","type":"function"},{"inputs":[{"internalType":"address","name":"newOwner","type":"address"}],"name":"transferOwnership","outputs":[],"stateMutability":"nonpayable","type":"function"}],
+  maquina: [{"inputs":[],"stateMutability":"nonpayable","type":"constructor"},{"inputs":[{"internalType":"uint256","name":"cantidad","type":"uint256"}],"name":"CantidadInvalida","type":"error"},{"inputs":[{"internalType":"address","name":"destino","type":"address"},{"internalType":"uint256","name":"cantidad","type":"uint256"}],"name":"EnvioDeFondosFallido","type":"error"},{"inputs":[],"name":"NombreInvalido","type":"error"},{"inputs":[{"internalType":"address","name":"owner","type":"address"}],"name":"OwnableInvalidOwner","type":"error"},{"inputs":[{"internalType":"address","name":"account","type":"address"}],"name":"OwnableUnauthorizedAccount","type":"error"},{"inputs":[{"internalType":"uint256","name":"enviado","type":"uint256"},{"internalType":"uint256","name":"precio","type":"uint256"}],"name":"PagoInsuficiente","type":"error"},{"inputs":[{"internalType":"uint256","name":"precio","type":"uint256"}],"name":"PrecioInvalido","type":"error"},{"inputs":[{"internalType":"uint256","name":"id","type":"uint256"}],"name":"ProductoInactivo","type":"error"},{"inputs":[{"internalType":"uint256","name":"id","type":"uint256"}],"name":"ProductoInexistente","type":"error"},{"inputs":[],"name":"ReentrancyGuardReentrantCall","type":"error"},{"inputs":[],"name":"SinCambioPendiente","type":"error"},{"inputs":[],"name":"SinGananciasQueRetirar","type":"error"},{"inputs":[{"internalType":"uint256","name":"disponible","type":"uint256"}],"name":"SinStockSuficiente","type":"error"},{"anonymous":false,"inputs":[{"indexed":true,"internalType":"address","name":"comprador","type":"address"},{"indexed":false,"internalType":"uint256","name":"cantidad","type":"uint256"}],"name":"CambioReclamado","type":"event"},{"anonymous":false,"inputs":[{"indexed":true,"internalType":"uint256","name":"id","type":"uint256"},{"indexed":false,"internalType":"bool","name":"activo","type":"bool"}],"name":"EstadoCambiado","type":"event"},{"anonymous":false,"inputs":[{"indexed":true,"internalType":"address","name":"propietario","type":"address"},{"indexed":false,"internalType":"uint256","name":"cantidad","type":"uint256"}],"name":"GananciasRetiradas","type":"event"},{"anonymous":false,"inputs":[{"indexed":true,"internalType":"address","name":"previousOwner","type":"address"},{"indexed":true,"internalType":"address","name":"newOwner","type":"address"}],"name":"OwnershipTransferred","type":"event"},{"anonymous":false,"inputs":[{"indexed":true,"internalType":"uint256","name":"id","type":"uint256"},{"indexed":false,"internalType":"uint256","name":"precioAnterior","type":"uint256"},{"indexed":false,"internalType":"uint256","name":"precioNuevo","type":"uint256"}],"name":"PrecioActualizado","type":"event"},{"anonymous":false,"inputs":[{"indexed":true,"internalType":"address","name":"comprador","type":"address"},{"indexed":true,"internalType":"uint256","name":"id","type":"uint256"},{"indexed":false,"internalType":"string","name":"nombre","type":"string"},{"indexed":false,"internalType":"uint256","name":"precioPagado","type":"uint256"},{"indexed":false,"internalType":"uint256","name":"cambioADevolver","type":"uint256"}],"name":"ProductoComprado","type":"event"},{"anonymous":false,"inputs":[{"indexed":true,"internalType":"uint256","name":"id","type":"uint256"},{"indexed":false,"internalType":"string","name":"nombre","type":"string"},{"indexed":false,"internalType":"uint256","name":"precio","type":"uint256"},{"indexed":false,"internalType":"uint256","name":"stock","type":"uint256"}],"name":"ProductoCreado","type":"event"},{"anonymous":false,"inputs":[{"indexed":true,"internalType":"uint256","name":"id","type":"uint256"},{"indexed":false,"internalType":"uint256","name":"cantidad","type":"uint256"},{"indexed":false,"internalType":"uint256","name":"stockTotal","type":"uint256"}],"name":"StockRepuesto","type":"event"},{"inputs":[{"internalType":"uint256","name":"id","type":"uint256"},{"internalType":"uint256","name":"precioNuevo","type":"uint256"}],"name":"actualizarPrecio","outputs":[],"stateMutability":"nonpayable","type":"function"},{"inputs":[{"internalType":"uint256","name":"id","type":"uint256"},{"internalType":"bool","name":"activo","type":"bool"}],"name":"cambiarEstado","outputs":[],"stateMutability":"nonpayable","type":"function"},{"inputs":[{"internalType":"address","name":"","type":"address"}],"name":"cambioPendiente","outputs":[{"internalType":"uint256","name":"","type":"uint256"}],"stateMutability":"view","type":"function"},{"inputs":[{"internalType":"uint256","name":"id","type":"uint256"}],"name":"comprar","outputs":[],"stateMutability":"payable","type":"function"},{"inputs":[{"internalType":"uint256","name":"id","type":"uint256"}],"name":"consultarProducto","outputs":[{"components":[{"internalType":"uint256","name":"id","type":"uint256"},{"internalType":"string","name":"nombre","type":"string"},{"internalType":"uint256","name":"precio","type":"uint256"},{"internalType":"uint256","name":"stock","type":"uint256"},{"internalType":"bool","name":"activo","type":"bool"}],"internalType":"struct MaquinaExpendedora.Producto","name":"","type":"tuple"}],"stateMutability":"view","type":"function"},{"inputs":[{"internalType":"string","name":"nombre","type":"string"},{"internalType":"uint256","name":"precio","type":"uint256"},{"internalType":"uint256","name":"stock","type":"uint256"}],"name":"crearProducto","outputs":[],"stateMutability":"nonpayable","type":"function"},{"inputs":[],"name":"gananciasAcumuladas","outputs":[{"internalType":"uint256","name":"","type":"uint256"}],"stateMutability":"view","type":"function"},{"inputs":[{"internalType":"uint256","name":"desdeId","type":"uint256"},{"internalType":"uint256","name":"hastaId","type":"uint256"}],"name":"listarProductos","outputs":[{"components":[{"internalType":"uint256","name":"id","type":"uint256"},{"internalType":"string","name":"nombre","type":"string"},{"internalType":"uint256","name":"precio","type":"uint256"},{"internalType":"uint256","name":"stock","type":"uint256"},{"internalType":"bool","name":"activo","type":"bool"}],"internalType":"struct MaquinaExpendedora.Producto[]","name":"","type":"tuple[]"}],"stateMutability":"view","type":"function"},{"inputs":[],"name":"owner","outputs":[{"internalType":"address","name":"","type":"address"}],"stateMutability":"view","type":"function"},{"inputs":[],"name":"reclamarCambio","outputs":[],"stateMutability":"nonpayable","type":"function"},{"inputs":[],"name":"renounceOwnership","outputs":[],"stateMutability":"nonpayable","type":"function"},{"inputs":[{"internalType":"uint256","name":"id","type":"uint256"},{"internalType":"uint256","name":"cantidad","type":"uint256"}],"name":"reponerStock","outputs":[],"stateMutability":"nonpayable","type":"function"},{"inputs":[],"name":"saldoContrato","outputs":[{"internalType":"uint256","name":"","type":"uint256"}],"stateMutability":"view","type":"function"},{"inputs":[],"name":"totalProductos","outputs":[{"internalType":"uint256","name":"","type":"uint256"}],"stateMutability":"view","type":"function"},{"inputs":[{"internalType":"address","name":"newOwner","type":"address"}],"name":"transferOwnership","outputs":[],"stateMutability":"nonpayable","type":"function"}],
+};
+
+const REDES = {
+  1: { nombre: 'Ethereum', explorer: 'https://etherscan.io' },
+  11155111: { nombre: 'Sepolia', explorer: 'https://sepolia.etherscan.io' },
+  137: { nombre: 'Polygon', explorer: 'https://polygonscan.com' },
+  80002: { nombre: 'Amoy (Polygon test)', explorer: 'https://amoy.polygonscan.com' },
+  84532: { nombre: 'Base Sepolia', explorer: 'https://sepolia.basescan.org' },
+  97: { nombre: 'BSC Testnet', explorer: 'https://testnet.bscscan.com' },
+  31337: { nombre: 'Red local (Anvil)', explorer: null },
+  1337: { nombre: 'Red local (Ganache)', explorer: null },
+};
+
+function datosRed() {
+  return REDES[Web3.cadenaId] || { nombre: `Red #${Web3.cadenaId ?? '—'}`, explorer: null };
+}
+function urlExplorer(hash) {
+  const explorer = datosRed().explorer;
+  return hash && explorer ? `${explorer}/tx/${hash}` : '#';
+}
+
+const CLAVE_STORAGE = 'contratos.direcciones.v1';
+
+/* ════════════════════════════════════════════════════════════════════
+   CAPA 2 · Servicio Web3 (conexión con MetaMask)
+   ════════════════════════════════════════════════════════════════════ */
+const Web3 = {
+  proveedor: null,
+  cuenta: null,
+  cadenaId: null,
+
+  disponible() { return typeof window.ethereum !== 'undefined'; },
+
+  async conectar() {
+    if (!this.disponible()) {
+      mostrarBanner('🦊 No detecté MetaMask. Instálalo desde <b>metamask.io</b> y recarga la página.', true);
+      throw new Error('MetaMask no disponible');
+    }
+    this.proveedor = new ethers.BrowserProvider(window.ethereum, 'any');
+    const cuentas = await window.ethereum.request({ method: 'eth_requestAccounts' });
+    this.cuenta = cuentas?.[0] ?? null;
+    const red = await this.proveedor.getNetwork();
+    this.cadenaId = Number(red.chainId);
+
+    window.ethereum.on?.('accountsChanged', (nuevas) => {
+      this.cuenta = nuevas?.[0] ?? null;
+      Interfaz.refrescarCabecera();
+      if (this.cuenta) { App.refrescarTodo(); }
+    });
+    window.ethereum.on?.('chainChanged', async () => {
+      this.proveedor = new ethers.BrowserProvider(window.ethereum, 'any');
+      const r = await this.proveedor.getNetwork();
+      this.cadenaId = Number(r.chainId);
+      Interfaz.refrescarCabecera();
+      App.refrescarTodo();
+    });
+  },
+
+  async asegurada() {
+    if (!this.proveedor || !this.cuenta) {
+      throw new Error('Primero conecta tu cartera con el botón 🦊.');
+    }
+  }
+};
+
+/* ════════════════════════════════════════════════════════════════════
+   CAPA 3 · Servicios de contratos (instancias y direcciones)
+   ════════════════════════════════════════════════════════════════════ */
+const Contratos = {
+  token: null,
+  almacenamiento: null,
+  maquina: null,
+  direcciones: { token: '', almacenamiento: '', maquina: '' },
+  tokenDecimales: 18,
+
+  cargar() {
+    try {
+      const guardadas = JSON.parse(localStorage.getItem(CLAVE_STORAGE) || '{}');
+      this.direcciones = { ...this.direcciones, ...guardadas };
+    } catch (_) { /* almacenamiento vacío o corrupto */ }
+    $('#dirToken').value = this.direcciones.token;
+    $('#dirAlmacen').value = this.direcciones.almacenamiento;
+    $('#dirMaquina').value = this.direcciones.maquina;
+  },
+
+  guardarDesdeInputs() {
+    const candidatas = {
+      token: $('#dirToken').value.trim(),
+      almacenamiento: $('#dirAlmacen').value.trim(),
+      maquina: $('#dirMaquina').value.trim(),
+    };
+    for (const [clave, valor] of Object.entries(candidatas)) {
+      if (valor && !ethers.isAddress(valor)) {
+        throw new Error(`La dirección del campo "${clave}" no es válida: ${valor}`);
+      }
+    }
+    this.direcciones = candidatas;
+    localStorage.setItem(CLAVE_STORAGE, JSON.stringify(candidatas));
+  },
+
+  instanciar(nombre) {
+    const direccion = this.direcciones[nombre];
+    if (!Web3.proveedor) throw new Error('Primero conecta tu cartera con el botón 🦊.');
+    if (!direccion || !ethers.isAddress(direccion)) {
+      throw new Error(`Configura la dirección del contrato "${nombre}" en el panel de conexión.`);
+    }
+    return new ethers.Contract(direccion, ABIS[nombre], Web3.proveedor);
+  },
+
+  async instanciaEscritura(nombre) {
+    const contrato = this.instanciar(nombre);
+    const firmante = await Web3.proveedor.getSigner();
+    return contrato.connect(firmante);
+  },
+
+  async confirmar(tx, nombre, evento) {
+    const contrato = this.instanciar(nombre);
+    const recibo = await tx.wait();
+    let argumentos = null;
+    for (const registro of recibo.logs || []) {
+      try {
+        const parsed = contrato.interface.parseLog(registro);
+        if (parsed?.name === evento) argumentos = parsed.args;
+      } catch (_) { /* registro de otro contrato */ }
+    }
+    return { recibo, argumentos };
+  }
+};
+
+/* ════════════════════════════════════════════════════════════════════
+   CAPA 4 · Lógica por pestaña (casos de uso)
+   ════════════════════════════════════════════════════════════════════ */
+const TokenUI = {
+  async refrescar() {
+    const c = Contratos.instanciar('token');
+    const [nombre, simbolo, decimales, total, maximo] = await Promise.all([
+      c.name(), c.symbol(), c.decimals(), c.totalSupply(), c.suministroMaximo(),
+    ]);
+    Contratos.tokenDecimales = Number(decimales);
+    $('#tokNombre').textContent = nombre;
+    $('#tokSimbolo').textContent = simbolo;
+    $('#tokTotal').textContent = ethers.formatUnits(total, Contratos.tokenDecimales);
+    $('#tokMaximo').textContent = ethers.formatUnits(maximo, Contratos.tokenDecimales);
+    if (Web3.cuenta) {
+      const balance = await c.balanceOf(Web3.cuenta);
+      $('#tokBalance').textContent = ethers.formatUnits(balance, Contratos.tokenDecimales);
+    }
+    await this.ajustarPropietario(c);
+  },
+
+  async ajustarPropietario(c) {
+    const propietario = await c.owner();
+    const esPropietario = Web3.cuenta?.toLowerCase() === propietario.toLowerCase();
+    $('#formEmitir').hidden = !esPropietario;
+  },
+
+  async emitir() {
+    await Web3.asegurada();
+    const c = await Contratos.instanciaEscritura('token');
+    const destino = $('#emDestino').value.trim();
+    const cantidad = $('#emCantidad').value.trim();
+    if (!ethers.isAddress(destino)) throw new Error('Destinatario inválido.');
+    const valor = ethers.parseUnits(cantidad, Contratos.tokenDecimales);
+    const tx = await c.emitir(destino, valor);
+    await Contratos.confirmar(tx, 'token', 'TokensEmitidos');
+    log(`Emitidos ${cantidad} tokens hacia ${acortar(destino)}.`, 'ok', tx.hash);
+    toast('Tokens emitidos ✅', 'ok');
+  },
+
+  async transferir() {
+    await Web3.asegurada();
+    const c = await Contratos.instanciaEscritura('token');
+    const destino = $('#transDestino').value.trim();
+    const cantidad = $('#transCantidad').value.trim();
+    if (!ethers.isAddress(destino)) throw new Error('Destinatario inválido.');
+    const tx = await c.transfer(destino, ethers.parseUnits(cantidad, Contratos.tokenDecimales));
+    await tx.wait();
+    log(`Transferidos ${cantidad} tokens hacia ${acortar(destino)}.`, 'ok', tx.hash);
+    toast('Transferencia enviada ✅', 'ok');
+  },
+
+  async quemar() {
+    await Web3.asegurada();
+    const c = await Contratos.instanciaEscritura('token');
+    const cantidad = $('#quemarCantidad').value.trim();
+    const tx = await c.quemar(ethers.parseUnits(cantidad, Contratos.tokenDecimales));
+    await tx.wait();
+    log(`Quemados ${cantidad} tokens.`, 'ok', tx.hash);
+    toast('Tokens quemados 🔥', 'ok');
+  },
+
+  async aprobar() {
+    await Web3.asegurada();
+    const c = await Contratos.instanciaEscritura('token');
+    const gastador = $('#aprGastador').value.trim();
+    const cantidad = $('#aprCantidad').value.trim();
+    if (!ethers.isAddress(gastador)) throw new Error('Dirección del gastador inválida.');
+    const tx = await c.approve(gastador, ethers.parseUnits(cantidad, Contratos.tokenDecimales));
+    await tx.wait();
+    log(`Aprobado a ${acortar(gastador)} gastar ${cantidad} tokens.`, 'ok', tx.hash);
+    toast('Aprobación enviada ✅', 'ok');
+  }
+};
+
+const AlmacenUI = {
+  async refrescar() {
+    const c = Contratos.instanciar('almacenamiento');
+    const [total, activas, maximo] = await Promise.all([
+      c.totalEntradas(), c.entradasActivas(), c.LONGITUD_MAXIMA_VALOR(),
+    ]);
+    $('#almTotal').textContent = total.toString();
+    $('#almActivas').textContent = activas.toString();
+    $('#almMax').textContent = maximo.toString();
+  },
+
+  async guardar() {
+    await Web3.asegurada();
+    const c = await Contratos.instanciaEscritura('almacenamiento');
+    const clave = $('#guardarClave').value.trim();
+    const valor = $('#guardarValor').value.trim();
+    const tx = await c.guardar(clave, valor);
+    const { argumentos } = await Contratos.confirmar(tx, 'almacenamiento', 'EntradaActualizada');
+    if (argumentos) {
+      log(`Actualizada la entrada #${argumentos.id} (clave "${clave}").`, 'ok', tx.hash);
+    } else {
+      log(`Guardada la clave "${clave}" en el registro.`, 'ok', tx.hash);
+    }
+    toast('Dato guardado en la blockchain ✅', 'ok');
+    $('#guardarClave').value = '';
+    $('#guardarValor').value = '';
+  },
+
+  async buscarPorClave() {
+    const c = Contratos.instanciar('almacenamiento');
+    const clave = $('#buscarClave').value.trim();
+    if (!clave) throw new Error('Escribe una clave para buscar.');
+    try {
+      const entrada = await c.buscarPorClave(clave);
+      Interfaz.renderEntradas([entrada], `Resultado para la clave "${escapar(clave)}"`);
+    } catch (e) {
+      if (/EntradaInexistente/.test(textoError(e))) {
+        Interfaz.renderEntradas([], `No hay ninguna entrada activa con la clave "${escapar(clave)}"`);
+        return;
+      }
+      throw e;
+    }
+  },
+
+  async obtenerPorId() {
+    const c = Contratos.instanciar('almacenamiento');
+    const id = $('#obtenerId').value.trim();
+    if (!id) throw new Error('Escribe un id de entrada.');
+    try {
+      const entrada = await c.obtener(id);
+      Interfaz.renderEntradas([entrada], `Entrada #${id}`);
+    } catch (e) {
+      if (/EntradaInexistente/.test(textoError(e))) {
+        Interfaz.renderEntradas([], `La entrada #${id} no existe o fue eliminada`);
+        return;
+      }
+      throw e;
+    }
+  },
+
+  async listar() {
+    const c = Contratos.instanciar('almacenamiento');
+    const indice = BigInt($('#listarIndice').value.trim() || '0');
+    const cantidad = BigInt($('#listarCantidad').value.trim() || '5');
+    if (cantidad <= 0n || cantidad > 50n) throw new Error('Cantidad debe estar entre 1 y 50.');
+    const pagina = await c.listar(indice, cantidad);
+    Interfaz.renderEntradas(pagina, `Entradas desde el índice ${indice} (incluye borradas lógicamente)`);
+  },
+
+  async eliminar() {
+    await Web3.asegurada();
+    const c = await Contratos.instanciaEscritura('almacenamiento');
+    const id = $('#eliminarId').value.trim();
+    if (!id) throw new Error('Escribe el id de la entrada a eliminar.');
+    const tx = await c.eliminar(id);
+    await tx.wait();
+    log(`Eliminada (borrado lógico) la entrada #${id}.`, 'ok', tx.hash);
+    toast('Entrada eliminada 🗑️', 'ok');
+  }
+};
+
+const MaquinaUI = {
+  async refrescar() {
+    const c = Contratos.instanciar('maquina');
+    const [totalProductos, ganancias, saldo] = await Promise.all([
+      c.totalProductos(), c.gananciasAcumuladas(), c.saldoContrato(),
+    ]);
+    $('#maqTotal').textContent = totalProductos.toString();
+    $('#maqGanancias').textContent = `${ethers.formatEther(ganancias)} ETH`;
+    $('#maqSaldo').textContent = `${ethers.formatEther(saldo)} ETH`;
+
+    if (Web3.cuenta) {
+      const cambio = await c.cambioPendiente(Web3.cuenta);
+      $('#maqCambio').textContent = `${ethers.formatEther(cambio)} ETH`;
+    }
+
+    const total = Number(totalProductos);
+    if (total > 0) {
+      const productos = await c.listarProductos(1, total);
+      Interfaz.renderProductos(productos);
+    } else {
+      $('#listaProductos').innerHTML = '<p class="nota">Aún no hay productos. El propietario puede crear el primero abajo.</p>';
+    }
+
+    await this.ajustarPropietario(c);
+  },
+
+  async ajustarPropietario(c) {
+    const propietario = await c.owner();
+    const esPropietario = Web3.cuenta?.toLowerCase() === propietario.toLowerCase();
+    $('#maqAdmin').hidden = !esPropietario;
+  },
+
+  async comprar(id) {
+    await Web3.asegurada();
+    const c = await Contratos.instanciaEscritura('maquina');
+    const pago = $(`.entrada-pago[data-id="${id}"]`).value.trim();
+    if (!pago || Number(pago) <= 0) throw new Error('Escribe cuánto ETH vas a pagar.');
+    const tx = await c.comprar(id, { value: ethers.parseEther(pago) });
+    await Contratos.confirmar(tx, 'maquina', 'ProductoComprado');
+    log(`Comprada 1 unidad del producto #${id} pagando ${pago} ETH.`, 'ok', tx.hash);
+    toast('¡Compra realizada! 🥤', 'ok');
+  },
+
+  async reclamarCambio() {
+    await Web3.asegurada();
+    const c = await Contratos.instanciaEscritura('maquina');
+    const tx = await c.reclamarCambio();
+    await tx.wait();
+    log('Cambio pendiente reclamado.', 'ok', tx.hash);
+    toast('Cambio reclamado 🪙', 'ok');
+  },
+
+  async crearProducto() {
+    await Web3.asegurada();
+    const c = await Contratos.instanciaEscritura('maquina');
+    const nombre = $('#nuevoNombre').value.trim();
+    const precio = $('#nuevoPrecio').value.trim();
+    const stock = $('#nuevoStock').value.trim();
+    if (!nombre) throw new Error('El producto necesita un nombre.');
+    const tx = await c.crearProducto(nombre, ethers.parseEther(precio), BigInt(stock));
+    await Contratos.confirmar(tx, 'maquina', 'ProductoCreado');
+    log(`Producto creado: "${nombre}" a ${precio} ETH con ${stock} uds.`, 'ok', tx.hash);
+    toast('Producto creado ✅', 'ok');
+    $('#nuevoNombre').value = ''; $('#nuevoPrecio').value = ''; $('#nuevoStock').value = '';
+  },
+
+  async administrarProducto() {
+    await Web3.asegurada();
+    const c = await Contratos.instanciaEscritura('maquina');
+    const id = $('#adminId').value.trim();
+    const accion = $('#adminAccion').value;
+    const valor = $('#adminValor').value.trim();
+    let mensaje = '';
+    if (accion === 'reponer') {
+      if (!valor) throw new Error('Indica cuántas unidades reponer.');
+      const tx = await c.reponerStock(id, BigInt(valor));
+      await tx.wait();
+      mensaje = `Repuesto stock del producto #${id} en ${valor} uds.`;
+    } else if (accion === 'precio') {
+      if (!valor) throw new Error('Indica el nuevo precio en ETH.');
+      const tx = await c.actualizarPrecio(id, ethers.parseEther(valor));
+      await tx.wait();
+      mensaje = `Nuevo precio del producto #${id}: ${valor} ETH.`;
+    } else if (accion === 'activar') {
+      const tx = await c.cambiarEstado(id, true);
+      await tx.wait();
+      mensaje = `Producto #${id} activado para la venta.`;
+    } else {
+      const tx = await c.cambiarEstado(id, false);
+      await tx.wait();
+      mensaje = `Producto #${id} desactivado.`;
+    }
+    log(mensaje, 'ok');
+    toast('Administración aplicada ✅', 'ok');
+    $('#adminId').value = ''; $('#adminValor').value = '';
+  },
+
+  async retirarGanancias() {
+    await Web3.asegurada();
+    const c = await Contratos.instanciaEscritura('maquina');
+    const tx = await c.retirarGanancias();
+    await tx.wait();
+    log('Ganancias acumuladas retiradas por el propietario.', 'ok', tx.hash);
+    toast('Ganancias retiradas 💰', 'ok');
+  }
+};
+
+/* ════════════════════════════════════════════════════════════════════
+   CAPA 5 · Render, eventos de la interfaz y arranque
+   ════════════════════════════════════════════════════════════════════ */
+const Interfaz = {
+  refrescarCabecera() {
+    const conectado = !!Web3.cuenta;
+    $('#chipsRed').hidden = !conectado;
+    $('#btnConectar').textContent = conectado ? '✅ Cartera conectada' : '🦊 Conectar cartera';
+    if (conectado) {
+      $('#chipRed').innerHTML = `Red: <b>${escapar(datosRed().nombre)}</b>`;
+      $('#chipCuenta').innerHTML = `Cuenta: <b>${escapar(acortar(Web3.cuenta))}</b>`;
+    }
+  },
+
+  renderProductos(productos) {
+    const contenedor = $('#listaProductos');
+    if (!productos?.length) {
+      contenedor.innerHTML = '<p class="nota">No hay productos que mostrar.</p>';
+      return;
+    }
+    contenedor.innerHTML = productos.map((p) => {
+      const estado = p.activo
+        ? '<span class="insignia activa">En venta</span>'
+        : '<span class="insignia inactiva">Desactivado</span>';
+      const stock = Number(p.stock);
+      const sinStock = stock === 0 || !p.activo;
+      return `
+        <div class="tarjeta producto">
+          <div class="cabecera-producto">
+            <strong>#${p.id} · ${escapar(p.nombre)}</strong>
+            ${estado}
+          </div>
+          <p class="precio">${ethers.formatEther(p.precio)} ETH
+            <span class="detalle">· ${stock} ud${stock === 1 ? '' : 's'} disponibles</span>
+          </p>
+          <div class="compra">
+            <input type="text" inputmode="decimal" class="entrada-pago" data-id="${p.id}"
+                   value="${ethers.formatEther(p.precio)}" ${sinStock ? 'disabled' : ''}
+                   title="Cantidad de ETH a enviar (puede ser mayor: el exceso queda como cambio)">
+            <button class="boton" data-comprar="${p.id}" ${sinStock ? 'disabled' : ''}>🛒 Comprar</button>
+          </div>
+        </div>`;
+    }).join('');
+  },
+
+  renderEntradas(entradas, titulo) {
+    const contenedor = $('#almacenResultados');
+    if (!entradas?.length) {
+      contenedor.innerHTML = `<p class="nota">${escapar(titulo)} · sin resultados.</p>`;
+      return;
+    }
+    const filas = entradas.map((e) => `
+      <tr>
+        <td>#${e.id}</td>
+        <td>${escapar(e.clave)}</td>
+        <td>${escapar(e.valor)}</td>
+        <td>${escapar(acortar(e.autor))}</td>
+        <td>${new Date(Number(e.actualizadoEn) * 1000).toLocaleString('es')}</td>
+        <td>${e.activa
+          ? '<span class="insignia activa">Activa</span>'
+          : '<span class="insignia borrada">Eliminada</span>'}</td>
+      </tr>`).join('');
+    contenedor.innerHTML = `
+      <p class="nota">${escapar(titulo)}</p>
+      <div class="tabla-envoltorio">
+        <table>
+          <thead><tr><th>Id</th><th>Clave</th><th>Valor</th><th>Autor</th><th>Actualizada</th><th>Estado</th></tr></thead>
+          <tbody>${filas}</tbody>
+        </table>
+      </div>`;
+  }
+};
+
+const App = {
+  async refrescarTodo() {
+    try {
+      await Promise.allSettled([
+        TokenUI.refrescar(),
+        AlmacenUI.refrescar(),
+        MaquinaUI.refrescar(),
+      ]);
+    } catch (e) {
+      const mensaje = textoError(e);
+      if (/Configura la dirección/.test(mensaje)) {
+        mostrarBanner(`⚙️ ${escapar(mensaje)} Despliega los contratos en Remix (ver README) y pega sus direcciones arriba.`);
+      } else {
+        toast(mensaje, 'error');
+      }
+    }
+  },
+
+  async conectar() {
+    try {
+      await Web3.conectar();
+      Interfaz.refrescarCabecera();
+      log(`Cartera conectada: ${acortar(Web3.cuenta)} en ${datosRed().nombre}.`, 'ok');
+      toast('Cartera conectada 🦊', 'ok');
+      await this.refrescarTodo();
+    } catch (e) {
+      if (e.message !== 'MetaMask no disponible') toast(textoError(e), 'error');
+    }
+  },
+
+  cambiarPestana(vista) {
+    document.querySelectorAll('.pestana').forEach((b) => b.classList.toggle('activa', b.dataset.vista === vista));
+    document.querySelectorAll('.vista').forEach((v) => v.classList.toggle('activa', v.id === `vista-${vista}`));
+  },
+
+  async accionSegura(nombreAccion, fn) {
+    const botones = document.querySelectorAll('[data-accion-activa]');
+    botones.forEach((b) => (b.disabled = true));
+    try {
+      await fn();
+    } catch (e) {
+      const mensaje = textoError(e);
+      toast(mensaje, 'error');
+      log(`Error en ${nombreAccion}: ${mensaje}`, 'error');
+    } finally {
+      botones.forEach((b) => (b.disabled = false));
+      await this.refrescarTodo();
+    }
+  },
+
+  iniciarEventos() {
+    $('#btnConectar').addEventListener('click', () => this.conectar());
+    $('#btnGuardarDirecciones').addEventListener('click', () =>
+      this.accionSegura('guardar direcciones', async () => {
+        Contratos.guardarDesdeInputs();
+        log('Direcciones guardadas en el navegador.', 'ok');
+        toast('Direcciones guardadas 💾', 'ok');
+      }));
+    $('#btnRefrescar').addEventListener('click', () => this.refrescarTodo());
+
+    document.querySelectorAll('.pestana').forEach((boton) =>
+      boton.addEventListener('click', () => this.cambiarPestana(boton.dataset.vista)));
+
+    // Máquina expendedora
+    $('#listaProductos').addEventListener('click', (e) => {
+      const boton = e.target.closest('[data-comprar]');
+      if (boton) this.accionSegura('comprar', () => MaquinaUI.comprar(boton.dataset.comprar));
+    });
+    $('#btnReclamarCambio').addEventListener('click', () =>
+      this.accionSegura('reclamar cambio', () => MaquinaUI.reclamarCambio()));
+    $('#formCrearProducto').addEventListener('submit', (e) => {
+      e.preventDefault();
+      this.accionSegura('crear producto', () => MaquinaUI.crearProducto());
+    });
+    $('#formAdminProducto').addEventListener('submit', (e) => {
+      e.preventDefault();
+      this.accionSegura('administrar producto', () => MaquinaUI.administrarProducto());
+    });
+    $('#btnRetirarGanancias').addEventListener('click', () =>
+      this.accionSegura('retirar ganancias', () => MaquinaUI.retirarGanancias()));
+
+    // Token
+    $('#formEmitir').addEventListener('submit', (e) => {
+      e.preventDefault();
+      this.accionSegura('emitir tokens', () => TokenUI.emitir());
+    });
+    $('#formTransferir').addEventListener('submit', (e) => {
+      e.preventDefault();
+      this.accionSegura('transferir tokens', () => TokenUI.transferir());
+    });
+    $('#formQuemar').addEventListener('submit', (e) => {
+      e.preventDefault();
+      this.accionSegura('quemar tokens', () => TokenUI.quemar());
+    });
+    $('#formAprobar').addEventListener('submit', (e) => {
+      e.preventDefault();
+      this.accionSegura('aprobar gasto', () => TokenUI.aprobar());
+    });
+
+    // Almacenamiento
+    $('#formGuardar').addEventListener('submit', (e) => {
+      e.preventDefault();
+      this.accionSegura('guardar dato', () => AlmacenUI.guardar());
+    });
+    $('#btnBuscarClave').addEventListener('click', () =>
+      this.accionSegura('buscar por clave', () => AlmacenUI.buscarPorClave()));
+    $('#btnObtenerId').addEventListener('click', () =>
+      this.accionSegura('obtener por id', () => AlmacenUI.obtenerPorId()));
+    $('#btnListar').addEventListener('click', () =>
+      this.accionSegura('listar entradas', () => AlmacenUI.listar()));
+    $('#btnEliminar').addEventListener('click', () =>
+      this.accionSegura('eliminar entrada', () => AlmacenUI.eliminar()));
+  }
+};
+
+/* ── Arranque ── */
+window.addEventListener('DOMContentLoaded', () => {
+  if (typeof ethers === 'undefined') {
+    mostrarBanner('📡 No se pudo cargar la librería <b>ethers.js</b> (CDN). Comprueba tu conexión a internet y recarga la página.', true);
+  }
+  Contratos.cargar();
+  App.iniciarEventos();
+
+  if (!Web3.disponible()) {
+    mostrarBanner('🦊 Para usar la interfaz necesitas <b>MetaMask</b> (metamask.io). También sirve cualquier cartera compatible con EIP-1193.');
+  }
+  log('Interfaz lista. Conecta la cartera y guarda las direcciones de los contratos.');
+});
+</script>
+</body>
+</html>

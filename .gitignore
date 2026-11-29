@@ -1,0 +1,11 @@
+# Dependencias y artefactos de compilación
+node_modules/
+artifacts/
+cache/
+typechain/
+# Variables de entorno y claves
+.env
+.env.*
+# Sistema operativo
+.DS_Store
+Thumbs.db

@@ -13,7 +13,7 @@ import "@openzeppelin/contracts/utils/ReentrancyGuard.sol";
 /// @dev    Usa `nonReentrant` en toda función que mueva fondos y sigue el orden
 ///         "comprobaciones → efectos → interacciones" para prevenir reentrancia.
 contract MaquinaExpendedora is Ownable, ReentrancyGuard {
-    // ══════════════════════════════ Errores ══════════════════════════════
+    // ════════════════════════════════ Errores ════════════════════════════════
 
     /// @notice No existe un producto con ese identificador.
     /// @param id Id consultado (los ids válidos empiezan en 1).
@@ -51,7 +51,7 @@ contract MaquinaExpendedora is Ownable, ReentrancyGuard {
     /// @param cantidad Wei que se intentaron enviar.
     error EnvioDeFondosFallido(address destino, uint256 cantidad);
 
-    // ═══════════════════════════════ Tipos ═══════════════════════════════
+    // ══════════════════════════════════ Tipos ═════════════════════════════════
 
     /// @notice Producto a la venta en la máquina.
     /// @param id     Identificador único (empieza en 1).
@@ -67,7 +67,7 @@ contract MaquinaExpendedora is Ownable, ReentrancyGuard {
         bool activo;
     }
 
-    // ═══════════════════════════════ Estado ══════════════════════════════
+    // ═════════════════════════════════ Estado ════════════════════════════════
 
     /// @notice Número de productos creados (ids asignados).
     uint256 public totalProductos;
@@ -80,7 +80,7 @@ contract MaquinaExpendedora is Ownable, ReentrancyGuard {
 
     mapping(uint256 => Producto) private _productos;
 
-    // ═══════════════════════════════ Eventos ═════════════════════════════
+    // ═════════════════════════════════ Eventos ═══════════════════════════════
 
     /// @notice El propietario creó un producto nuevo.
     event ProductoCreado(uint256 indexed id, string nombre, uint256 precio, uint256 stock);
@@ -109,12 +109,12 @@ contract MaquinaExpendedora is Ownable, ReentrancyGuard {
     /// @notice El propietario retiró ganancias acumuladas.
     event GananciasRetiradas(address indexed propietario, uint256 cantidad);
 
-    // ═════════════════════════════ Constructor ═══════════════════════════
+    // ═══════════════════════════════ Constructor ═════════════════════════════
 
     /// @notice Quien despliega la máquina se convierte en su propietario.
     constructor() Ownable(msg.sender) {}
 
-    // ═════════════════════════════ Administración ══════════════════════════
+    // ═════════════════════════════ Administración ═══════════════════════════
 
     /**
      * @notice Crea un producto nuevo en la máquina (solo propietario).
@@ -171,7 +171,7 @@ contract MaquinaExpendedora is Ownable, ReentrancyGuard {
         emit EstadoCambiado(id, activo);
     }
 
-    // ═══════════════════════════════ Compra ══════════════════════════════
+    // ═════════════════════════════════ Compra ════════════════════════════════
 
     /**
      * @notice Compra una unidad del producto `id` enviando ETH en `msg.value`.
@@ -214,7 +214,7 @@ contract MaquinaExpendedora is Ownable, ReentrancyGuard {
         emit CambioReclamado(msg.sender, cantidad);
     }
 
-    // ═══════════════════════════════ Lectura ═════════════════════════════
+    // ═════════════════════════════════ Lectura ═══════════════════════════════
 
     /// @notice Devuelve los datos del producto `id`.
     function consultarProducto(uint256 id) external view returns (Producto memory) {
@@ -247,7 +247,7 @@ contract MaquinaExpendedora is Ownable, ReentrancyGuard {
         return address(this).balance;
     }
 
-    // ══════════════════════════════ Privadas ═════════════════════════════
+    // ════════════════════════════════ Privadas ═══════════════════════════════
 
     /// @notice Valida el id y devuelve el producto como referencia de almacenamiento.
     function _productoValido(uint256 id) private view returns (Producto storage) {

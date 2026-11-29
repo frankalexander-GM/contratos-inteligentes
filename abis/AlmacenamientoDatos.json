@@ -1,0 +1,537 @@
+[
+  {
+    "inputs": [],
+    "stateMutability": "nonpayable",
+    "type": "constructor"
+  },
+  {
+    "inputs": [],
+    "name": "ClaveVacia",
+    "type": "error"
+  },
+  {
+    "inputs": [
+      {
+        "internalType": "uint256",
+        "name": "id",
+        "type": "uint256"
+      }
+    ],
+    "name": "EntradaInexistente",
+    "type": "error"
+  },
+  {
+    "inputs": [
+      {
+        "internalType": "address",
+        "name": "owner",
+        "type": "address"
+      }
+    ],
+    "name": "OwnableInvalidOwner",
+    "type": "error"
+  },
+  {
+    "inputs": [
+      {
+        "internalType": "address",
+        "name": "account",
+        "type": "address"
+      }
+    ],
+    "name": "OwnableUnauthorizedAccount",
+    "type": "error"
+  },
+  {
+    "inputs": [
+      {
+        "internalType": "address",
+        "name": "quien",
+        "type": "address"
+      },
+      {
+        "internalType": "address",
+        "name": "autor",
+        "type": "address"
+      }
+    ],
+    "name": "SinPermisoParaEliminar",
+    "type": "error"
+  },
+  {
+    "inputs": [
+      {
+        "internalType": "uint256",
+        "name": "longitud",
+        "type": "uint256"
+      },
+      {
+        "internalType": "uint256",
+        "name": "longitudMaxima",
+        "type": "uint256"
+      }
+    ],
+    "name": "ValorDemasiadoLargo",
+    "type": "error"
+  },
+  {
+    "inputs": [],
+    "name": "ValorVacio",
+    "type": "error"
+  },
+  {
+    "anonymous": false,
+    "inputs": [
+      {
+        "indexed": true,
+        "internalType": "uint256",
+        "name": "id",
+        "type": "uint256"
+      },
+      {
+        "indexed": false,
+        "internalType": "string",
+        "name": "valorNuevo",
+        "type": "string"
+      },
+      {
+        "indexed": false,
+        "internalType": "address",
+        "name": "autor",
+        "type": "address"
+      }
+    ],
+    "name": "EntradaActualizada",
+    "type": "event"
+  },
+  {
+    "anonymous": false,
+    "inputs": [
+      {
+        "indexed": true,
+        "internalType": "uint256",
+        "name": "id",
+        "type": "uint256"
+      },
+      {
+        "indexed": false,
+        "internalType": "address",
+        "name": "eliminadaPor",
+        "type": "address"
+      }
+    ],
+    "name": "EntradaEliminada",
+    "type": "event"
+  },
+  {
+    "anonymous": false,
+    "inputs": [
+      {
+        "indexed": true,
+        "internalType": "uint256",
+        "name": "id",
+        "type": "uint256"
+      },
+      {
+        "indexed": false,
+        "internalType": "string",
+        "name": "clave",
+        "type": "string"
+      },
+      {
+        "indexed": true,
+        "internalType": "address",
+        "name": "autor",
+        "type": "address"
+      }
+    ],
+    "name": "EntradaGuardada",
+    "type": "event"
+  },
+  {
+    "anonymous": false,
+    "inputs": [
+      {
+        "indexed": true,
+        "internalType": "address",
+        "name": "previousOwner",
+        "type": "address"
+      },
+      {
+        "indexed": true,
+        "internalType": "address",
+        "name": "newOwner",
+        "type": "address"
+      }
+    ],
+    "name": "OwnershipTransferred",
+    "type": "event"
+  },
+  {
+    "inputs": [],
+    "name": "LONGITUD_MAXIMA_VALOR",
+    "outputs": [
+      {
+        "internalType": "uint256",
+        "name": "",
+        "type": "uint256"
+      }
+    ],
+    "stateMutability": "view",
+    "type": "function"
+  },
+  {
+    "inputs": [
+      {
+        "internalType": "string",
+        "name": "clave",
+        "type": "string"
+      }
+    ],
+    "name": "buscarPorClave",
+    "outputs": [
+      {
+        "components": [
+          {
+            "internalType": "uint256",
+            "name": "id",
+            "type": "uint256"
+          },
+          {
+            "internalType": "string",
+            "name": "clave",
+            "type": "string"
+          },
+          {
+            "internalType": "string",
+            "name": "valor",
+            "type": "string"
+          },
+          {
+            "internalType": "address",
+            "name": "autor",
+            "type": "address"
+          },
+          {
+            "internalType": "uint64",
+            "name": "creadoEn",
+            "type": "uint64"
+          },
+          {
+            "internalType": "uint64",
+            "name": "actualizadoEn",
+            "type": "uint64"
+          },
+          {
+            "internalType": "bool",
+            "name": "activa",
+            "type": "bool"
+          }
+        ],
+        "internalType": "struct AlmacenamientoDatos.Entrada",
+        "name": "",
+        "type": "tuple"
+      }
+    ],
+    "stateMutability": "view",
+    "type": "function"
+  },
+  {
+    "inputs": [
+      {
+        "internalType": "uint256",
+        "name": "id",
+        "type": "uint256"
+      }
+    ],
+    "name": "eliminar",
+    "outputs": [],
+    "stateMutability": "nonpayable",
+    "type": "function"
+  },
+  {
+    "inputs": [],
+    "name": "entradasActivas",
+    "outputs": [
+      {
+        "internalType": "uint256",
+        "name": "",
+        "type": "uint256"
+      }
+    ],
+    "stateMutability": "view",
+    "type": "function"
+  },
+  {
+    "inputs": [
+      {
+        "internalType": "address",
+        "name": "autor",
+        "type": "address"
+      },
+      {
+        "internalType": "uint256",
+        "name": "indice",
+        "type": "uint256"
+      },
+      {
+        "internalType": "uint256",
+        "name": "cantidad",
+        "type": "uint256"
+      }
+    ],
+    "name": "entradasDe",
+    "outputs": [
+      {
+        "components": [
+          {
+            "internalType": "uint256",
+            "name": "id",
+            "type": "uint256"
+          },
+          {
+            "internalType": "string",
+            "name": "clave",
+            "type": "string"
+          },
+          {
+            "internalType": "string",
+            "name": "valor",
+            "type": "string"
+          },
+          {
+            "internalType": "address",
+            "name": "autor",
+            "type": "address"
+          },
+          {
+            "internalType": "uint64",
+            "name": "creadoEn",
+            "type": "uint64"
+          },
+          {
+            "internalType": "uint64",
+            "name": "actualizadoEn",
+            "type": "uint64"
+          },
+          {
+            "internalType": "bool",
+            "name": "activa",
+            "type": "bool"
+          }
+        ],
+        "internalType": "struct AlmacenamientoDatos.Entrada[]",
+        "name": "",
+        "type": "tuple[]"
+      }
+    ],
+    "stateMutability": "view",
+    "type": "function"
+  },
+  {
+    "inputs": [
+      {
+        "internalType": "address",
+        "name": "",
+        "type": "address"
+      }
+    ],
+    "name": "escriturasPorAutor",
+    "outputs": [
+      {
+        "internalType": "uint256",
+        "name": "",
+        "type": "uint256"
+      }
+    ],
+    "stateMutability": "view",
+    "type": "function"
+  },
+  {
+    "inputs": [
+      {
+        "internalType": "string",
+        "name": "clave",
+        "type": "string"
+      },
+      {
+        "internalType": "string",
+        "name": "valor",
+        "type": "string"
+      }
+    ],
+    "name": "guardar",
+    "outputs": [
+      {
+        "internalType": "uint256",
+        "name": "id",
+        "type": "uint256"
+      }
+    ],
+    "stateMutability": "nonpayable",
+    "type": "function"
+  },
+  {
+    "inputs": [
+      {
+        "internalType": "uint256",
+        "name": "indice",
+        "type": "uint256"
+      },
+      {
+        "internalType": "uint256",
+        "name": "cantidad",
+        "type": "uint256"
+      }
+    ],
+    "name": "listar",
+    "outputs": [
+      {
+        "components": [
+          {
+            "internalType": "uint256",
+            "name": "id",
+            "type": "uint256"
+          },
+          {
+            "internalType": "string",
+            "name": "clave",
+            "type": "string"
+          },
+          {
+            "internalType": "string",
+            "name": "valor",
+            "type": "string"
+          },
+          {
+            "internalType": "address",
+            "name": "autor",
+            "type": "address"
+          },
+          {
+            "internalType": "uint64",
+            "name": "creadoEn",
+            "type": "uint64"
+          },
+          {
+            "internalType": "uint64",
+            "name": "actualizadoEn",
+            "type": "uint64"
+          },
+          {
+            "internalType": "bool",
+            "name": "activa",
+            "type": "bool"
+          }
+        ],
+        "internalType": "struct AlmacenamientoDatos.Entrada[]",
+        "name": "",
+        "type": "tuple[]"
+      }
+    ],
+    "stateMutability": "view",
+    "type": "function"
+  },
+  {
+    "inputs": [
+      {
+        "internalType": "uint256",
+        "name": "id",
+        "type": "uint256"
+      }
+    ],
+    "name": "obtener",
+    "outputs": [
+      {
+        "components": [
+          {
+            "internalType": "uint256",
+            "name": "id",
+            "type": "uint256"
+          },
+          {
+            "internalType": "string",
+            "name": "clave",
+            "type": "string"
+          },
+          {
+            "internalType": "string",
+            "name": "valor",
+            "type": "string"
+          },
+          {
+            "internalType": "address",
+            "name": "autor",
+            "type": "address"
+          },
+          {
+            "internalType": "uint64",
+            "name": "creadoEn",
+            "type": "uint64"
+          },
+          {
+            "internalType": "uint64",
+            "name": "actualizadoEn",
+            "type": "uint64"
+          },
+          {
+            "internalType": "bool",
+            "name": "activa",
+            "type": "bool"
+          }
+        ],
+        "internalType": "struct AlmacenamientoDatos.Entrada",
+        "name": "",
+        "type": "tuple"
+      }
+    ],
+    "stateMutability": "view",
+    "type": "function"
+  },
+  {
+    "inputs": [],
+    "name": "owner",
+    "outputs": [
+      {
+        "internalType": "address",
+        "name": "",
+        "type": "address"
+      }
+    ],
+    "stateMutability": "view",
+    "type": "function"
+  },
+  {
+    "inputs": [],
+    "name": "renounceOwnership",
+    "outputs": [],
+    "stateMutability": "nonpayable",
+    "type": "function"
+  },
+  {
+    "inputs": [],
+    "name": "totalEntradas",
+    "outputs": [
+      {
+        "internalType": "uint256",
+        "name": "",
+        "type": "uint256"
+      }
+    ],
+    "stateMutability": "view",
+    "type": "function"
+  },
+  {
+    "inputs": [
+      {
+        "internalType": "address",
+        "name": "newOwner",
+        "type": "address"
+      }
+    ],
+    "name": "transferOwnership",
+    "outputs": [],
+    "stateMutability": "nonpayable",
+    "type": "function"
+  }
+]

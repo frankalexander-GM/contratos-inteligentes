@@ -2,6 +2,8 @@
 
 Proyecto educativo de **Solidity** con **3 contratos inteligentes de nivel avanzado** y una **interfaz web** para interactuar con ellos a través de MetaMask. Todo el código está organizado **en capas** (cada cosa en su sitio), comentado en español y compilado contra **OpenZeppelin Contracts v5.6** con el compilador **0.8.28**, la misma combinación que usa Remix por defecto.
 
+> 🎨 **Interfaz rediseñada para personas sin conocimientos técnicos**: la app web ahora incluye un **modo demo** que carga datos de ejemplo al abrir (productos en la tienda, saldo de moneda y notas) para que puedas probarla **sin instalar nada ni desplegar contratos** — comprar, crear productos, enviar monedas y guardar notas funcionan de verdad en demo. Además: **guía de primer uso paso a paso** (oculta por defecto), **idioma sencillo** (sin jerga como "ERC-20", "pull payments" o "wei"), **modal de confirmación** antes de cada acción, **traducción de errores a frases claras** y diseño **responsive** que se ve bien en el móvil. Para usar los contratos reales en la blockchain, conecta MetaMask y pega las 3 direcciones (la app cambia automáticamente a modo real).
+
 | Contrato | Capa | Qué hace |
 |---|---|---|
 | `MaquinaExpendedora` | Venta | Productos con precio y stock que se compran pagando en ETH, con cambio recuperable |
@@ -160,14 +162,24 @@ Un único archivo HTML autocontenido (sin build, sin frameworks de instalación)
 
 | Capa JS | Qué hace |
 |---|---|
-| `Capa 0 · Utilidades` | Formateo, toasts, registro de actividad, traducción de errores a texto amable |
+| `Capa 0 · Utilidades` | Formateo, toasts, registro de actividad, **traducción de errores del contrato a español sencillo**, **modal de confirmación** antes de cada transacción |
 | `Capa 1 · Configuración` | ABIs reales (los de `abis/`, inyectados al generar) y mapa de redes/explorers |
-| `Capa 2 · Web3` | Conexión EIP-1193 con MetaMask vía `ethers.BrowserProvider`, escucha `accountsChanged` / `chainChanged` |
+| `Capa 2 · Web3` | Conexión EIP-1193 con MetaMask vía `ethers.BrowserProvider`, escucha `accountsChanged` / `chainChanged`, **muestra tu saldo ETH** en la cabecera |
 | `Capa 3 · Contratos` | Instancia `ethers.Contract` para leer y para escribir, valida direcciones, guarda en `localStorage` |
-| `Capa 4 · Lógica por pestaña` | `MaquinaUI`, `TokenUI`, `AlmacenUI`: una acción = una función |
-| `Capa 5 · Render` | Pestañas, tarjetas de productos, tabla de entradas, paneles de propietario |
+| `Capa 4 · Lógica por pestaña` | `MaquinaUI`, `TokenUI`, `AlmacenUI`: una acción = una función, cada una construye una **descripción amable** para el modal de confirmación |
+| `Capa 5 · Render` | Pestañas, tarjetas de productos con emoji, tabla de entradas, paneles de propietario, **guía de onboarding de 3 pasos** |
 
 La librería `ethers.js v6` se carga por CDN; todo lo demás es código propio. Si no detecta MetaMask o no hay internet para el CDN, muestra un banner explicativo en lugar de romperse.
+
+### ✨ Qué hace la interfaz más fácil para personas comunes
+
+- **Modo demo (lo más importante)**: al abrir la app **ya tiene todo cargado** — 5 productos en la tienda, 250 monedas en tu saldo y 3 notas guardadas — sin que tengas que instalar MetaMask ni desplegar nada. Puedes comprar (el stock baja de verdad), pagar de más y reclamar el cambio, crear productos, enviar/destruir monedas y guardar/buscar/borrar notas. Todo funciona en memoria con datos de ejemplo. Un aviso "🧪 Modo demo" deja claro que no hay dinero real. Para pasar a modo real, conecta MetaMask y pega las 3 direcciones: la app cambia sola.
+- **Guía de primer uso**: un panel plegable explica en 3 pasos cómo instalar MetaMask, conseguir ETH de prueba en Sepolia y conectar. Está oculto por defecto para no estorbar.
+- **Idioma sencillo**: la "Máquina expendedora" se llama **Tienda**, el "Token ERC-20" se llama **Moneda**, el "Almacenamiento on-chain" se llama **Bloc de notas**. Nunca se muestra "wei": todo en ETH y en unidades legibles.
+- **Confirmación antes de cada acción**: antes de cualquier transacción aparece un modal que dice exactamente qué va a pasar (p. ej. *"Vas a comprar 1 × Refresco de cola pagando 0.001 ETH. Es el precio exacto."*). En modo demo el aviso recuerda que no se usa dinero real; en modo real avisa de la comisión de red. Solo se ejecuta si pulsas **"Sí, continuar"**.
+- **Errores traducidos**: si el contrato rechaza la operación (pago insuficiente, sin stock, sin permiso…), el mensaje se traduce a una frase clara en español, no a un código técnico.
+- **Tu saldo visible**: la cabecera muestra tu cuenta y cuántos ETH tienes, para que sepas si te puedes permitir la compra.
+- **Diseño responsive**: botones grandes (mínimo 44 px de alto, tocables en el móvil), tarjetas con iconos, y todo se reorganiza en una sola columna en pantallas estrechas.
 
 ---
 

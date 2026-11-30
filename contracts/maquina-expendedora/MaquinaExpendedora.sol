@@ -214,6 +214,25 @@ contract MaquinaExpendedora is Ownable, ReentrancyGuard {
         emit CambioReclamado(msg.sender, cantidad);
     }
 
+    /**
+     * @notice Retira las ganancias acumuladas por ventas (solo propietario).
+     * @dev    Solo se envía lo contabilizado en `gananciasAcumuladas`; el ETH
+     *         retenido como cambio pendiente de los compradores nunca se toca.
+     */
+    function retirarGanancias() external onlyOwner nonReentrant {
+        uint256 cantidad = gananciasAcumuladas;
+        if (cantidad == 0) revert SinGananciasQueRetirar();
+
+        gananciasAcumuladas = 0;
+        (bool ok, ) = msg.sender.call{value: cantidad}("");
+        if (!ok) {
+            // Se restauran las ganancias para que el propietario reintente después.
+            gananciasAcumuladas = cantidad;
+            revert EnvioDeFondosFallido(msg.sender, cantidad);
+        }
+        emit GananciasRetiradas(msg.sender, cantidad);
+    }
+
     // ═══════════════════════════════ Lectura ═════════════════════════════
 
     /// @notice Devuelve los datos del producto `id`.

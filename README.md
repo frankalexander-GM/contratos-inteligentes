@@ -16,8 +16,11 @@ Proyecto educativo de **Solidity** con **3 contratos inteligentes de nivel avanz
 
 ```
 contratos-inteligentes/
-├── app/                            # CAPA DE PRESENTACIÓN · interfaz web (1 archivo, sin build)
-│   └── index.html                  #   HTML + CSS + JS con servicios en capas
+├── app/                            # CAPA DE PRESENTACIÓN · interfaz web (sin build)
+│   ├── index.html                  #   todo en uno: tienda + moneda + notas (pestañas)
+│   ├── tienda.html                 #   solo la 🛒 Máquina Expendedora
+│   ├── moneda.html                 #   solo la 🪙 Moneda Digital (MiToken)
+│   └── notas.html                  #   solo el 📝 Bloc de notas (Almacenamiento)
 ├── abis/                           # CAPA DE INTEGRACIÓN · ABIs reales generados al compilar
 │   ├── MiToken.json
 │   ├── AlmacenamientoDatos.json
@@ -156,9 +159,9 @@ Detalles técnicos: las claves se indexan por `keccak256` para buscar en gas con
 
 ---
 
-## 🖥️ Cómo está construida la interfaz (`app/index.html`)
+## 🖥️ Cómo está construida la interfaz (`app/`)
 
-Un único archivo HTML autocontenido (sin build, sin frameworks de instalación), organizado internamente en capas:
+Hay **dos formas de abrir la misma app**: `index.html` reúne los tres contratos en pestañas, y cada página individual (`tienda.html`, `moneda.html`, `notas.html`) muestra solo su contrato con su propia configuración. Todas son archivos HTML autocontenidos (sin build, sin frameworks de instalación), organizados internamente en capas:
 
 | Capa JS | Qué hace |
 |---|---|

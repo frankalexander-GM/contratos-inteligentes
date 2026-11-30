@@ -1,0 +1,1001 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>La Moneda Digital · Contrato Inteligente</title>
+<style>
+:root {
+  --fondo: #eef1f8;
+  --panel: #ffffff;
+  --panel-2: #f5f7fc;
+  --borde: #d9dff0;
+  --borde-fuerte: #c2c9e0;
+  --texto: #1c2235;
+  --texto-2: #5b6480;
+  --texto-3: #8a93b0;
+  --acento: #6c5ce7;
+  --acento-osc: #5a47d6;
+  --acento-2: #00b894;
+  --acento-2-osc: #009e7e;
+  --peligro: #e74c3c;
+  --peligro-osc: #c0392b;
+  --aviso: #f39c12;
+  --info: #0984e3;
+  --radio: 16px;
+  --radio-sm: 11px;
+  --sombra: 0 6px 20px rgba(28, 34, 53, .08);
+  --sombra-fuerte: 0 14px 40px rgba(28, 34, 53, .16);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  font-family: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Roboto, sans-serif;
+  background:
+    radial-gradient(900px 480px at 88% -8%, rgba(108, 92, 231, .18) 0%, transparent 60%),
+    radial-gradient(820px 460px at -8% 108%, rgba(0, 184, 148, .16) 0%, transparent 55%),
+    var(--fondo);
+  color: var(--texto); min-height: 100vh; line-height: 1.6; font-size: 16px;
+}
+.contenedor { max-width: 1120px; margin: 0 auto; padding: clamp(14px, 3vw, 28px); }
+
+header { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: space-between; margin-bottom: clamp(12px, 3vw, 20px); }
+.marca { display: flex; align-items: center; gap: 14px; min-width: 0; }
+.logo { font-size: clamp(1.7rem, 4vw, 2.3rem); background: linear-gradient(135deg, var(--acento), var(--acento-2)); border-radius: 18px; padding: 10px 14px; box-shadow: 0 8px 22px rgba(108, 92, 231, .35); line-height: 1; }
+.titulares h1 { font-size: clamp(1.2rem, 4.2vw, 1.7rem); letter-spacing: -.02em; line-height: 1.2; }
+.titulares .sub { color: var(--texto-2); font-size: clamp(.85rem, 2.4vw, .95rem); max-width: 56ch; }
+.titulares .estado-linea { display: block; margin-top: 4px; font-size: .82rem; font-weight: 600; }
+.titulares .estado-linea.demo { color: #b9770a; }
+.titulares .estado-linea.real { color: var(--acento-2-osc); }
+.conexion { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; min-width: 0; }
+.estado-cartera { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; max-width: 100%; }
+.estado-cartera[hidden] { display: none; }
+.chip { background: var(--panel); border: 1px solid var(--borde); border-radius: 999px; padding: 6px 14px; font-size: .82rem; color: var(--texto-2); box-shadow: var(--sombra); white-space: nowrap; }
+.chip b { color: var(--acento); font-weight: 700; }
+.chip.balance b { color: var(--acento-2-osc); }
+
+.boton, .boton-sec, .boton-peligro, .boton-ghost {
+  border: none; border-radius: var(--radio-sm); cursor: pointer; font-size: .95rem; font-weight: 700; font-family: inherit;
+  padding: 12px 20px; transition: transform .12s ease, filter .12s ease, background .15s ease; white-space: nowrap;
+  display: inline-flex; align-items: center; gap: 8px; justify-content: center; min-height: 44px;
+}
+.boton { background: linear-gradient(135deg, var(--acento), var(--acento-osc)); color: #fff; box-shadow: 0 6px 16px rgba(108, 92, 231, .3); }
+.boton-sec { background: var(--panel); color: var(--texto); border: 1.5px solid var(--borde-fuerte); }
+.boton-peligro { background: linear-gradient(135deg, var(--peligro), var(--peligro-osc)); color: #fff; box-shadow: 0 6px 16px rgba(231, 76, 60, .28); }
+.boton-ghost { background: transparent; color: var(--texto-2); border: none; padding: 8px 12px; min-height: 36px; }
+.boton:hover, .boton-sec:hover, .boton-peligro:hover { filter: brightness(1.05); transform: translateY(-1px); }
+.boton-sec:hover { border-color: var(--acento); color: var(--acento); }
+.boton-ghost:hover { color: var(--acento); background: rgba(108, 92, 231, .08); }
+.boton:disabled, .boton-sec:disabled, .boton-peligro:disabled { opacity: .5; cursor: not-allowed; transform: none; filter: none; }
+
+.panel { background: var(--panel); border: 1px solid var(--borde); border-radius: var(--radio); padding: clamp(16px, 3vw, 24px); margin-bottom: 16px; box-shadow: var(--sombra); }
+.panel h2 { font-size: clamp(1.1rem, 3vw, 1.3rem); margin-bottom: 6px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.panel h2 + .nota { margin-bottom: 14px; }
+.nota { color: var(--texto-2); font-size: .9rem; }
+.nota b { color: var(--texto); }
+.subpanel-titulo { font-size: 1rem; font-weight: 700; margin: 4px 0 10px; color: var(--texto); display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.rejilla { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); }
+.tarjeta { background: var(--panel-2); border: 1px solid var(--borde); border-radius: 13px; padding: 14px 16px; display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+.tarjeta .etiqueta { color: var(--texto-3); font-size: .76rem; text-transform: uppercase; letter-spacing: .06em; font-weight: 700; }
+.tarjeta strong { font-size: clamp(1.05rem, 2.6vw, 1.25rem); overflow-wrap: anywhere; }
+.tarjeta strong.verde { color: var(--acento-2-osc); }
+.tarjeta strong.morado { color: var(--acento); }
+.tarjeta strong.rojo { color: var(--peligro); }
+.insignia { align-self: flex-start; border-radius: 999px; padding: 3px 11px; font-size: .74rem; font-weight: 700; border: 1px solid transparent; }
+.insignia.activa { background: rgba(0, 184, 148, .14); color: var(--acento-2-osc); border-color: rgba(0, 184, 148, .3); }
+.insignia.inactiva { background: rgba(231, 76, 60, .12); color: var(--peligro-osc); border-color: rgba(231, 76, 60, .3); }
+.insignia.borrada { background: rgba(243, 156, 18, .14); color: #b9770a; border-color: rgba(243, 156, 18, .3); }
+.etiqueta-admin { display: inline-flex; align-items: center; gap: 6px; font-size: .78rem; font-weight: 700; color: var(--acento-osc); background: rgba(108, 92, 231, .1); border-radius: 999px; padding: 3px 10px; }
+
+.desplegable-cab { display: flex; align-items: center; justify-content: space-between; gap: 12px; cursor: pointer; user-select: none; }
+.desplegable-cab h2 { margin-bottom: 0; }
+.desplegable-cab .flecha { font-size: .9rem; color: var(--texto-2); transition: transform .2s ease; }
+.desplegable-cuerpo { margin-top: 14px; }
+.oculto { display: none !important; }
+
+.rejilla-forms { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); align-items: end; }
+.campo { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.campo label { font-size: .84rem; color: var(--texto-2); font-weight: 600; }
+.campo input, .campo select, .campo textarea { background: var(--panel); border: 1.5px solid var(--borde-fuerte); border-radius: var(--radio-sm); color: var(--texto); font-family: inherit; font-size: .98rem; padding: 11px 13px; width: 100%; min-height: 44px; }
+.campo textarea { min-height: 70px; resize: vertical; }
+.campo input:focus, .campo select:focus, .campo textarea:focus { outline: none; border-color: var(--acento); box-shadow: 0 0 0 3px rgba(108, 92, 231, .15); }
+.campo .ayuda { font-size: .76rem; color: var(--texto-3); }
+.fila-acciones { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+.grupo-acciones { display: flex; flex-wrap: wrap; gap: 12px; align-items: end; margin-top: 14px; }
+.grupo-acciones .campo { flex: 1 1 170px; max-width: 320px; }
+
+.pestanas { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0 16px; }
+.pestana { background: var(--panel); border: 1.5px solid var(--borde); border-radius: 999px; color: var(--texto-2); cursor: pointer; font-family: inherit; font-size: .95rem; font-weight: 700; padding: 11px 20px; transition: all .15s ease; min-height: 44px; display: inline-flex; align-items: center; gap: 7px; box-shadow: var(--sombra); }
+.pestana:hover { color: var(--acento); border-color: var(--acento); }
+.pestana.activa { background: linear-gradient(135deg, var(--acento), var(--acento-osc)); border-color: transparent; color: #fff; }
+.vista { display: none; }
+.vista.activa { display: block; animation: fundido .25s ease; }
+@keyframes fundido { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+.rejilla-tienda { display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); }
+.producto { background: var(--panel); border: 1px solid var(--borde); border-radius: 14px; padding: 16px; display: flex; flex-direction: column; gap: 10px; box-shadow: var(--sombra); transition: transform .12s ease, box-shadow .12s ease; }
+.producto:hover { transform: translateY(-2px); box-shadow: var(--sombra-fuerte); }
+.producto .avatar { width: 52px; height: 52px; border-radius: 13px; display: flex; align-items: center; justify-content: center; font-size: 1.6rem; background: linear-gradient(135deg, rgba(108,92,231,.15), rgba(0,184,148,.15)); }
+.cabecera-producto { display: flex; align-items: center; gap: 10px; }
+.cabecera-producto .info { min-width: 0; flex: 1; }
+.cabecera-producto strong { font-size: 1.02rem; overflow-wrap: anywhere; display: block; }
+.cabecera-producto .num { color: var(--texto-3); font-size: .8rem; font-weight: 700; }
+.precio { font-size: 1.2rem; color: var(--acento-2-osc); font-weight: 800; }
+.precio .detalle { color: var(--texto-3); font-weight: 500; font-size: .82rem; }
+.compra { display: flex; gap: 8px; }
+.compra input { flex: 1; min-width: 0; background: var(--panel-2); border: 1.5px solid var(--borde-fuerte); border-radius: var(--radio-sm); color: var(--texto); font-family: inherit; font-size: .9rem; padding: 10px 11px; min-height: 44px; }
+.compra input:focus { outline: none; border-color: var(--acento); }
+
+.callout { border-radius: var(--radio); padding: 16px 18px; display: flex; flex-wrap: wrap; align-items: center; gap: 14px; justify-content: space-between; margin-bottom: 16px; border: 1.5px solid; }
+.callout.verde { background: rgba(0, 184, 148, .1); border-color: rgba(0, 184, 148, .4); }
+.callout .texto { min-width: 0; }
+.callout .texto strong { display: block; font-size: 1.05rem; }
+.callout .texto span { color: var(--texto-2); font-size: .85rem; }
+
+.barra { height: 10px; background: var(--panel-2); border: 1px solid var(--borde); border-radius: 999px; overflow: hidden; margin-top: 6px; }
+.barra > div { height: 100%; background: linear-gradient(90deg, var(--acento), var(--acento-2)); border-radius: 999px; transition: width .4s ease; }
+
+.tabla-envoltorio { overflow-x: auto; border: 1px solid var(--borde); border-radius: 12px; }
+table { border-collapse: collapse; width: 100%; min-width: 600px; font-size: .86rem; }
+th, td { padding: 11px 13px; text-align: left; border-bottom: 1px solid var(--borde); vertical-align: top; }
+th { background: var(--panel-2); color: var(--texto-2); font-weight: 700; white-space: nowrap; }
+td { color: var(--texto); overflow-wrap: anywhere; }
+tr:last-child td { border-bottom: none; }
+
+.banner { background: rgba(243, 156, 18, .12); border: 1.5px solid rgba(243, 156, 18, .4); color: #8a5a08; border-radius: var(--radio); padding: 14px 18px; margin-bottom: 16px; font-size: .92rem; }
+.banner.rojo { background: rgba(231, 76, 60, .1); border-color: rgba(231, 76, 60, .4); color: var(--peligro-osc); }
+.banner.azul { background: rgba(9, 132, 227, .1); border-color: rgba(9, 132, 227, .35); color: #0769a5; }
+
+.pasos { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+.paso { background: var(--panel-2); border: 1px solid var(--borde); border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 6px; }
+.paso .cab { display: flex; align-items: center; gap: 9px; }
+.paso .num { width: 28px; height: 28px; border-radius: 50%; flex-shrink: 0; background: linear-gradient(135deg, var(--acento), var(--acento-2)); color: #fff; font-weight: 800; display: flex; align-items: center; justify-content: center; font-size: .85rem; }
+.paso h3 { font-size: .92rem; }
+.paso p { font-size: .84rem; color: var(--texto-2); }
+.paso a { color: var(--acento); font-weight: 600; }
+
+#listaRegistro { list-style: none; display: flex; flex-direction: column; gap: 8px; max-height: 240px; overflow-y: auto; }
+#listaRegistro li { background: var(--panel-2); border-left: 3px solid var(--borde-fuerte); border-radius: 9px; font-size: .84rem; color: var(--texto-2); padding: 9px 12px; overflow-wrap: anywhere; }
+#listaRegistro li.ok { border-left-color: var(--acento-2); color: var(--texto); }
+#listaRegistro li.error { border-left-color: var(--peligro); color: var(--peligro-osc); }
+#listaRegistro a { color: var(--acento); font-weight: 600; }
+
+.modal-fondo { position: fixed; inset: 0; background: rgba(20, 24, 40, .55); backdrop-filter: blur(3px); display: flex; align-items: center; justify-content: center; padding: 20px; z-index: 80; animation: fundido .18s ease; }
+.modal-fondo[hidden] { display: none; }
+.modal-caja { background: var(--panel); border-radius: var(--radio); padding: clamp(20px, 4vw, 30px); max-width: 460px; width: 100%; box-shadow: var(--sombra-fuerte); animation: crecer .22s ease; }
+@keyframes crecer { from { opacity: 0; transform: scale(.94); } to { opacity: 1; transform: none; } }
+.modal-caja h3 { font-size: 1.15rem; margin-bottom: 8px; display: flex; align-items: center; gap: 8px; }
+.modal-caja .desc { color: var(--texto); font-size: .98rem; margin: 10px 0 16px; line-height: 1.55; overflow-wrap: anywhere; }
+.modal-caja .aviso { background: var(--panel-2); border: 1px solid var(--borde); border-radius: 11px; padding: 11px 14px; font-size: .82rem; color: var(--texto-2); margin-bottom: 16px; }
+.modal-caja .aviso b { color: var(--texto); }
+.modal-caja .aviso.demo { background: rgba(243, 156, 18, .1); border-color: rgba(243, 156, 18, .35); color: #8a5a08; }
+.modal-caja .botones { display: flex; gap: 10px; flex-wrap: wrap; }
+.modal-caja .botones .boton, .modal-caja .botones .boton-sec { flex: 1; min-width: 120px; }
+
+#zonaToasts { position: fixed; right: 16px; bottom: 16px; display: flex; flex-direction: column; gap: 10px; z-index: 90; max-width: min(360px, calc(100vw - 32px)); }
+.toast { background: var(--panel); border: 1px solid var(--borde); border-left: 4px solid var(--acento); border-radius: 12px; box-shadow: var(--sombra-fuerte); color: var(--texto); font-size: .9rem; padding: 13px 16px; animation: aparecer .25s ease; overflow-wrap: anywhere; }
+.toast.ok { border-left-color: var(--acento-2); }
+.toast.error { border-left-color: var(--peligro); }
+.toast.info { border-left-color: var(--info); }
+@keyframes aparecer { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+footer { color: var(--texto-3); font-size: .82rem; text-align: center; padding: 18px 0 6px; }
+.separador { height: 1px; background: var(--borde); margin: 16px 0; border: none; }
+.pequeno { font-size: .82rem; }
+
+@media (max-width: 640px) {
+  header { flex-direction: column; align-items: stretch; }
+  .conexion { align-items: stretch; }
+  .estado-cartera { justify-content: flex-start; }
+  .grupo-acciones .campo { max-width: none; }
+  .compra { flex-direction: column; }
+  .compra input { width: 100%; }
+}
+</style>
+</head>
+<body>
+<div class="contenedor">
+
+  <header>
+    <div class="marca">
+      <span class="logo">🪙</span>
+      <div class="titulares">
+        <h1>La Moneda Digital</h1>
+        <p class="sub">Una 🪙 moneda propia (token ERC-20): envíala, destrúyela o, si eres el dueño, crea más.</p>
+        <span class="estado-linea demo" id="estadoLinea">🧪 Modo demo: explora sin dinero real.</span>
+      </div>
+    </div>
+    <div class="conexion">
+      <div class="estado-cartera" id="estadoCartera">
+        <span class="chip" id="chipCuenta">Cuenta: <b>—</b></span>
+        <span class="chip balance" id="chipBalance">ETH: <b>—</b></span>
+      </div>
+      <button class="boton" id="btnConectar">🦊 Conectar cartera real</button>
+    </div>
+  </header>
+
+  <div id="banner" class="banner oculto"></div>
+
+  <section class="panel">
+    <div class="desplegable-cab" id="cabAyuda">
+      <h2>❓ ¿Cómo usarlo con dinero real? (opcional)</h2>
+      <span class="flecha">▾</span>
+    </div>
+    <div class="desplegable-cuerpo oculto" id="cuerpoAyuda">
+      <p class="nota">Ahora mismo estás en <b>modo demo</b>: todo funciona, pero con datos inventados y sin dinero real. Para usar los contratos de verdad en la blockchain necesitas 3 pasos:</p>
+      <div class="pasos">
+        <div class="paso"><div class="cab"><span class="num">1</span><h3>Instala MetaMask</h3></div><p>Una cartera digital gratuita desde <a href="https://metamask.io" target="_blank" rel="noopener">metamask.io ↗</a>. Guarda bien tus 12 palabras.</p></div>
+        <div class="paso"><div class="cab"><span class="num">2</span><h3>Consigue ETH de prueba</h3></div><p>Cambia a la red <b>Sepolia</b> y pide ETH gratis en un faucet, p. ej. el de <a href="https://cloud.google.com/application/web3/faucet/eth/sepolia" target="_blank" rel="noopener">Google Cloud ↗</a>.</p></div>
+        <div class="paso"><div class="cab"><span class="num">3</span><h3>Conecta y pega direcciones</h3></div><p>Pulsa <b>"Conectar cartera real"</b> y pega abajo la dirección de tu contrato desplegado en Remix.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="desplegable-cab" id="cabConfig">
+      <h2>⚙️ Conectar contratos reales (opcional)</h2>
+      <span class="flecha">▾</span>
+    </div>
+    <div class="desplegable-cuerpo oculto" id="cuerpoConfig">
+      <p class="nota">Pega aquí la dirección del contrato <b>MiToken</b> que desplegaste en Remix. Se guarda en este navegador.</p>
+      <div class="rejilla-forms">
+        <div class="campo"><label for="dirToken">🪙 Moneda (MiToken)</label><input id="dirToken" placeholder="0x…" autocomplete="off" spellcheck="false"></div>
+      </div>
+      <div class="fila-acciones">
+        <button class="boton" id="btnGuardarDirecciones">💾 Guardar direcciones</button>
+        <button class="boton-sec" id="btnRefrescar">🔄 Refrescar todo</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="vista activa" id="vista-token">
+    <div class="panel">
+      <h2>🪙 Tu moneda digital</h2>
+      <p class="nota">Envíala, destrúyela (si son tuyas) o, si eres el dueño, crea más.</p>
+      <div class="rejilla">
+        <div class="tarjeta"><span class="etiqueta">Nombre</span><strong id="tokNombre">—</strong></div>
+        <div class="tarjeta"><span class="etiqueta">Símbolo</span><strong id="tokSimbolo">—</strong></div>
+        <div class="tarjeta"><span class="etiqueta">Mi saldo</span><strong class="verde" id="tokBalance">—</strong></div>
+        <div class="tarjeta"><span class="etiqueta">Monedas en circulation</span><strong id="tokTotal">—</strong></div>
+        <div class="tarjeta" style="grid-column:1/-1"><span class="etiqueta">Límite máximo de monedas</span><strong class="morado" id="tokMaximo">—</strong><div class="barra"><div id="barraSuministro" style="width:0%"></div></div><span class="ayuda" id="txtProgreso">—</span></div>
+      </div>
+    </div>
+    <div class="panel">
+      <h2>🔁 Acciones con la moneda</h2>
+      <form id="formTransferir">
+        <h3 class="subpanel-titulo">📨 Enviar monedas a alguien</h3>
+        <div class="rejilla-forms">
+          <div class="campo"><label for="transDestino">Cuenta de destino</label><input id="transDestino" placeholder="0x…" spellcheck="false"><span class="ayuda">La dirección de la otra cartera</span></div>
+          <div class="campo"><label for="transCantidad">Cantidad de monedas</label><input id="transCantidad" inputmode="decimal" placeholder="10"></div>
+          <div class="campo"><button type="submit" class="boton-sec">📨 Enviar</button></div>
+        </div>
+      </form>
+      <hr class="separador">
+      <form id="formQuemar">
+        <h3 class="subpanel-titulo">🔥 Destruir monedas mías</h3>
+        <p class="nota pequeno" style="margin-bottom:8px">Las monedas que destruyas desaparecen para siempre y bajan del total. Solo puedes destruir las tuyas.</p>
+        <div class="rejilla-forms">
+          <div class="campo"><label for="quemarCantidad">Cantidad a destruir</label><input id="quemarCantidad" inputmode="decimal" placeholder="5"></div>
+          <div class="campo"><button type="submit" class="boton-peligro">🔥 Destruir</button></div>
+        </div>
+      </form>
+      <hr class="separador">
+      <form id="formAprobar">
+        <h3 class="subpanel-titulo">✍️ Autorizar a alguien a gastar mis monedas</h3>
+        <p class="nota pequeno" style="margin-bottom:8px">Permite que otra cuenta gaste hasta cierta cantidad de tus monedas, sin transferirlas todavía.</p>
+        <div class="rejilla-forms">
+          <div class="campo"><label for="aprGastador">Cuenta autorizada</label><input id="aprGastador" placeholder="0x…" spellcheck="false"></div>
+          <div class="campo"><label for="aprCantidad">Cantidad máxima</label><input id="aprCantidad" inputmode="decimal" placeholder="100"></div>
+          <div class="campo"><button type="submit" class="boton-sec">✍️ Autorizar</button></div>
+        </div>
+      </form>
+      <form id="formEmitir">
+        <hr class="separador">
+        <h3 class="subpanel-titulo">✨ Crear monedas nuevas <span class="etiqueta-admin">🔒 Solo el administrador</span></h3>
+        <p class="nota pequeno" style="margin-bottom:8px">Crea monedas nuevas y entregalas a quien quieras, sin pasar del límite máximo.</p>
+        <div class="rejilla-forms">
+          <div class="campo"><label for="emDestino">Cuenta que las recibirá</label><input id="emDestino" placeholder="0x…" spellcheck="false"></div>
+          <div class="campo"><label for="emCantidad">Cantidad a crear</label><input id="emCantidad" inputmode="decimal" placeholder="1000"></div>
+          <div class="campo"><button type="submit" class="boton">✨ Crear</button></div>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="desplegable-cab" id="cabRegistro">
+      <h2>📜 Historial de lo que has hecho</h2>
+      <span class="flecha">▾</span>
+    </div>
+    <div class="desplegable-cuerpo oculto" id="cuerpoRegistro">
+      <ul id="listaRegistro"><li>Todavía no has hecho ninguna acción. ¡Empieza explorando la tienda!</li></ul>
+    </div>
+  </section>
+
+  <footer><p>Proyecto educativo. El modo demo usa datos inventados; el modo real usa contratos en la blockchain. Úsalo solo en redes de prueba. 🎓</p></footer>
+</div>
+
+<div class="modal-fondo oculto" id="modalFondo" aria-live="polite">
+  <div class="modal-caja">
+    <h3 id="modalTitulo">⚠️ Antes de continuar…</h3>
+    <p class="desc" id="modalDesc">¿Seguro que quieres hacer esto?</p>
+    <div class="aviso" id="modalAviso"></div>
+    <div class="botones">
+      <button class="boton-sec" id="modalCancelar">Cancelar</button>
+      <button class="boton" id="modalConfirmar">✅ Sí, continuar</button>
+    </div>
+  </div>
+</div>
+
+<div id="zonaToasts" aria-live="polite"></div>
+<script src="https://cdn.jsdelivr.net/npm/ethers@6.13.5/dist/ethers.umd.min.js"></script>
+<script>
+// Reserva de ethers para que el MODO DEMO funcione sin internet (si el CDN
+// no carga). El modo real necesita el ethers completo (con internet + MetaMask).
+if (typeof window.ethers === 'undefined') {
+  (function () {
+    function parseUnits(s, d) { d = d || 18; s = String(s).trim(); if (!/^\d*\.?\d*$/.test(s)) throw new Error('Número no válido: ' + s); var p = s.split('.'); var i = p[0] || '0'; var f = ((p[1] || '') + '0'.repeat(d)).slice(0, d); return BigInt(i) * (10n ** BigInt(d)) + BigInt(f || '0'); }
+    function formatUnits(v, d) { d = d || 18; v = BigInt(v); var base = 10n ** BigInt(d); var w = v / base; var fr = (v % base).toString().padStart(d, '0').replace(/0+$/, ''); return fr ? w + '.' + fr : w.toString(); }
+    window.ethers = {
+      parseUnits: parseUnits,
+      parseEther: function (s) { return parseUnits(s, 18); },
+      formatUnits: formatUnits,
+      formatEther: function (v) { return formatUnits(v, 18); },
+      isAddress: function (s) { return /^0x[a-fA-F0-9]{40}$/.test(String(s)); },
+      Interface: function (abi) { this.abi = abi; this.parseLog = function () { return null; }; },
+      BrowserProvider: function () { throw new Error('ethers no se cargó (sin internet). El modo real necesita conexión y MetaMask.'); },
+      Contract: function () { throw new Error('ethers no se cargó (sin internet). El modo real necesita conexión y MetaMask.'); }
+    };
+  })();
+}
+</script>
+<script>
+'use strict';
+
+/* ════════════════════════════════════════════════════════════════════
+   CAPA 0 · Utilidades (errores traducidos + modal de confirmación)
+   ════════════════════════════════════════════════════════════════════ */
+const $ = (sel) => document.querySelector(sel);
+const acortar = (dir) => (dir ? `${dir.slice(0, 6)}…${dir.slice(-4)}` : '—');
+const escapar = (t) => String(t).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#39;');
+
+function toast(mensaje, tipo = 'info') {
+  const caja = document.createElement('div');
+  caja.className = `toast ${tipo === 'ok' ? 'ok' : tipo === 'error' ? 'error' : 'info'}`;
+  caja.textContent = mensaje;
+  $('#zonaToasts').appendChild(caja);
+  setTimeout(() => caja.remove(), 5600);
+}
+
+function log(mensaje, tipo = 'info', hashTx = null) {
+  const lista = $('#listaRegistro');
+  const item = document.createElement('li');
+  if (tipo === 'ok') item.className = 'ok';
+  if (tipo === 'error') item.className = 'error';
+  const hora = new Date().toLocaleTimeString('es');
+  const enlace = (hashTx && !String(hashTx).startsWith('0xdemo')) ? ` · <a href="${urlExplorer(hashTx)}" target="_blank" rel="noopener">ver transacción ↗</a>` : '';
+  item.innerHTML = `[${hora}] ${escapar(mensaje)}${enlace}`;
+  if (lista.firstChild?.textContent?.startsWith('Todavía no')) lista.innerHTML = '';
+  lista.prepend(item);
+}
+
+function textoError(e) {
+  const original = e?.info?.error?.message || e?.shortMessage || e?.message || 'No se pudo hacer la acción.';
+  if (e?.code === 'ACTION_REJECTED' || /user rejected|denied/i.test(original)) return 'Cancelaste la acción en tu cartera. No se hizo ningún cambio.';
+  let msg = original.replace('execution reverted: ', '');
+  const mapa = [
+    [/PagoInsuficiente/i, 'Pagaste menos ETH del precio del producto.'],
+    [/SinStockSuficiente/i, 'Ya no quedan unidades de ese producto.'],
+    [/ProductoInexistente/i, 'Ese producto no existe. Revisa el número.'],
+    [/ProductoInactivo/i, 'Ese producto está fuera de venta por ahora.'],
+    [/SinCambioPendiente/i, 'No tienes ningún cambio pendiente por reclamar.'],
+    [/SinGananciasQueRetirar/i, 'Todavía no hay ganancias acumuladas para retirar.'],
+    [/LimiteSuministroExcedido/i, 'No se pueden crear tantas monedas: se superaría el límite máximo.'],
+    [/ERC20InsufficientBalance/i, 'No tienes suficientes monedas para esa operación.'],
+    [/ERC20InsufficientAllowance/i, 'No tienes autorización para gastar esa cantidad de monedas.'],
+    [/ERC20InvalidSpender|ERC20InvalidReceiver|ERC20InvalidApprover/i, 'La dirección indicada no es válida.'],
+    [/EntradaInexistente/i, 'No existe ninguna nota con ese número o clave.'],
+    [/ValorDemasiadoLargo/i, 'El texto es demasiado largo. Usa como máximo 280 caracteres.'],
+    [/ClaveVacia|ValorVacio/i, 'La clave y el valor no pueden estar vacíos.'],
+    [/SinPermisoParaEliminar/i, 'Solo quien creó la nota (o el administrador) puede borrarla.'],
+    [/OwnableUnauthorizedAccount/i, 'Solo el administrador del contrato puede hacer eso.'],
+    [/PrecioInvalido/i, 'El precio debe ser mayor que cero.'],
+    [/NombreInvalido/i, 'El producto necesita un nombre válido.'],
+    [/CantidadInvalida/i, 'La cantidad no es válida.'],
+    [/EnvioDeFondosFallido/i, 'No se pudo enviar el dinero. Inténtalo de nuevo.'],
+    [/ReentrancyGuard/i, 'La operación se bloqueó por seguridad. Inténtalo de nuevo.'],
+  ];
+  for (const [patron, traduccion] of mapa) if (patron.test(msg)) return traduccion;
+  return msg.slice(0, 220);
+}
+
+function mostrarBanner(html, tipo = 'amarillo') {
+  const b = $('#banner');
+  b.classList.remove('rojo', 'azul');
+  if (tipo === 'rojo') b.classList.add('rojo');
+  if (tipo === 'azul') b.classList.add('azul');
+  b.classList.remove('oculto');
+  b.innerHTML = html;
+}
+function ocultarBanner() { $('#banner').classList.add('oculto'); }
+
+const Confirmacion = {
+  _resolver: null,
+  mostrar(titulo, descripcion, textoBoton = '✅ Sí, continuar') {
+    $('#modalTitulo').textContent = titulo;
+    $('#modalDesc').innerHTML = descripcion;
+    $('#modalConfirmar').textContent = textoBoton;
+    const aviso = $('#modalAviso');
+    if (Modo.esDemo()) {
+      aviso.className = 'aviso demo';
+      aviso.innerHTML = '🧪 <b>Modo demo</b>: no se usa dinero real ni se paga comisión. Es solo una simulación para que veas cómo funciona.';
+    } else {
+      aviso.className = 'aviso';
+      aviso.innerHTML = 'Cada acción en la blockchain tiene una pequeña <b>comisión de red</b> (el "gas") que paga tu cartera. Esta acción <b>no se puede deshacer</b>.';
+    }
+    $('#modalFondo').classList.remove('oculto');
+    return new Promise((resolve) => { this._resolver = resolve; });
+  },
+  _resolverValor(v) {
+    $('#modalFondo').classList.add('oculto');
+    const r = this._resolver; this._resolver = null;
+    if (r) r(v);
+  }
+};
+
+/* ════════════════════════════════════════════════════════════════════
+   CAPA 1 · Configuración (ABIs reales + redes)
+   ════════════════════════════════════════════════════════════════════ */
+const ABIS = {
+  token: [{"inputs":[{"internalType":"string","name":"nombre","type":"string"},{"internalType":"string","name":"simbolo","type":"string"},{"internalType":"uint256","name":"suministroInicial","type":"uint256"},{"internalType":"uint256","name":"_suministroMaximo","type":"uint256"}],"stateMutability":"nonpayable","type":"constructor"},{"inputs":[{"internalType":"address","name":"spender","type":"address"},{"internalType":"uint256","name":"allowance","type":"uint256"},{"internalType":"uint256","name":"needed","type":"uint256"}],"name":"ERC20InsufficientAllowance","type":"error"},{"inputs":[{"internalType":"address","name":"sender","type":"address"},{"internalType":"uint256","name":"balance","type":"uint256"},{"internalType":"uint256","name":"needed","type":"uint256"}],"name":"ERC20InsufficientBalance","type":"error"},{"inputs":[{"internalType":"address","name":"approver","type":"address"}],"name":"ERC20InvalidApprover","type":"error"},{"inputs":[{"internalType":"address","name":"receiver","type":"address"}],"name":"ERC20InvalidReceiver","type":"error"},{"inputs":[{"internalType":"address","name":"sender","type":"address"}],"name":"ERC20InvalidSender","type":"error"},{"inputs":[{"internalType":"address","name":"spender","type":"address"}],"name":"ERC20InvalidSpender","type":"error"},{"inputs":[{"internalType":"uint256","name":"suministroActual","type":"uint256"},{"internalType":"uint256","name":"cantidad","type":"uint256"},{"internalType":"uint256","name":"suministroMaximo","type":"uint256"}],"name":"LimiteSuministroExcedido","type":"error"},{"inputs":[{"internalType":"address","name":"owner","type":"address"}],"name":"OwnableInvalidOwner","type":"error"},{"inputs":[{"internalType":"address","name":"account","type":"address"}],"name":"OwnableUnauthorizedAccount","type":"error"},{"anonymous":false,"inputs":[{"indexed":true,"internalType":"address","name":"owner","type":"address"},{"indexed":true,"internalType":"address","name":"spender","type":"address"},{"indexed":false,"internalType":"uint256","name":"value","type":"uint256"}],"name":"Approval","type":"event"},{"anonymous":false,"inputs":[{"indexed":true,"internalType":"address","name":"previousOwner","type":"address"},{"indexed":true,"internalType":"address","name":"newOwner","type":"address"}],"name":"OwnershipTransferred","type":"event"},{"anonymous":false,"inputs":[{"indexed":true,"internalType":"address","name":"destino","type":"address"},{"indexed":false,"internalType":"uint256","name":"cantidad","type":"uint256"},{"indexed":false,"internalType":"address","name":"emitidoPor","type":"address"}],"name":"TokensEmitidos","type":"event"},{"anonymous":false,"inputs":[{"indexed":true,"internalType":"address","name":"cuenta","type":"address"},{"indexed":false,"internalType":"uint256","name":"cantidad","type":"uint256"}],"name":"TokensQuemados","type":"event"},{"anonymous":false,"inputs":[{"indexed":true,"internalType":"address","name":"from","type":"address"},{"indexed":true,"internalType":"address","name":"to","type":"address"},{"indexed":false,"internalType":"uint256","name":"value","type":"uint256"}],"name":"Transfer","type":"event"},{"inputs":[{"internalType":"address","name":"owner","type":"address"},{"internalType":"address","name":"spender","type":"address"}],"name":"allowance","outputs":[{"internalType":"uint256","name":"","type":"uint256"}],"stateMutability":"view","type":"function"},{"inputs":[{"internalType":"address","name":"spender","type":"address"},{"internalType":"uint256","name":"value","type":"uint256"}],"name":"approve","outputs":[{"internalType":"bool","name":"","type":"bool"}],"stateMutability":"nonpayable","type":"function"},{"inputs":[{"internalType":"address","name":"account","type":"address"}],"name":"balanceOf","outputs":[{"internalType":"uint256","name":"","type":"uint256"}],"stateMutability":"view","type":"function"},{"inputs":[{"internalType":"uint256","name":"value","type":"uint256"}],"name":"burn","outputs":[],"stateMutability":"nonpayable","type":"function"},{"inputs":[{"internalType":"address","name":"account","type":"address"},{"internalType":"uint256","name":"value","type":"uint256"}],"name":"burnFrom","outputs":[],"stateMutability":"nonpayable","type":"function"},{"inputs":[],"name":"decimals","outputs":[{"internalType":"uint8","name":"","type":"uint8"}],"stateMutability":"view","type":"function"},{"inputs":[{"internalType":"address","name":"destino","type":"address"},{"internalType":"uint256","name":"cantidad","type":"uint256"}],"name":"emitir","outputs":[],"stateMutability":"nonpayable","type":"function"},{"inputs":[],"name":"name","outputs":[{"internalType":"string","name":"","type":"string"}],"stateMutability":"view","type":"function"},{"inputs":[],"name":"owner","outputs":[{"internalType":"address","name":"","type":"address"}],"stateMutability":"view","type":"function"},{"inputs":[{"internalType":"uint256","name":"cantidad","type":"uint256"}],"name":"quemar","outputs":[],"stateMutability":"nonpayable","type":"function"},{"inputs":[{"internalType":"address","name":"cuenta","type":"address"},{"internalType":"uint256","name":"cantidad","type":"uint256"}],"name":"quemarDesde","outputs":[],"stateMutability":"nonpayable","type":"function"},{"inputs":[],"name":"renounceOwnership","outputs":[],"stateMutability":"nonpayable","type":"function"},{"inputs":[],"name":"suministroMaximo","outputs":[{"internalType":"uint256","name":"","type":"uint256"}],"stateMutability":"view","type":"function"},{"inputs":[],"name":"symbol","outputs":[{"internalType":"string","name":"","type":"string"}],"stateMutability":"view","type":"function"},{"inputs":[],"name":"totalSupply","outputs":[{"internalType":"uint256","name":"","type":"uint256"}],"stateMutability":"view","type":"function"},{"inputs":[{"internalType":"address","name":"to","type":"address"},{"internalType":"uint256","name":"value","type":"uint256"}],"name":"transfer","outputs":[{"internalType":"bool","name":"","type":"bool"}],"stateMutability":"nonpayable","type":"function"},{"inputs":[{"internalType":"address","name":"from","type":"address"},{"internalType":"address","name":"to","type":"address"},{"internalType":"uint256","name":"value","type":"uint256"}],"name":"transferFrom","outputs":[{"internalType":"bool","name":"","type":"bool"}],"stateMutability":"nonpayable","type":"function"},{"inputs":[{"internalType":"address","name":"newOwner","type":"address"}],"name":"transferOwnership","outputs":[],"stateMutability":"nonpayable","type":"function"}],
+  almacenamiento: [{"inputs":[],"stateMutability":"nonpayable","type":"constructor"},{"inputs":[],"name":"ClaveVacia","type":"error"},{"inputs":[{"internalType":"uint256","name":"id","type":"uint256"}],"name":"EntradaInexistente","type":"error"},{"inputs":[{"internalType":"address","name":"owner","type":"address"}],"name":"OwnableInvalidOwner","type":"error"},{"inputs":[{"internalType":"address","name":"account","type":"address"}],"name":"OwnableUnauthorizedAccount","type":"error"},{"inputs":[{"internalType":"address","name":"quien","type":"address"},{"internalType":"address","name":"autor","type":"address"}],"name":"SinPermisoParaEliminar","type":"error"},{"inputs":[{"internalType":"uint256","name":"longitud","type":"uint256"},{"internalType":"uint256","name":"longitudMaxima","type":"uint256"}],"name":"ValorDemasiadoLargo","type":"error"},{"inputs":[],"name":"ValorVacio","type":"error"},{"anonymous":false,"inputs":[{"indexed":true,"internalType":"uint256","name":"id","type":"uint256"},{"indexed":false,"internalType":"string","name":"valorNuevo","type":"string"},{"indexed":false,"internalType":"address","name":"autor","type":"address"}],"name":"EntradaActualizada","type":"event"},{"anonymous":false,"inputs":[{"indexed":true,"internalType":"uint256","name":"id","type":"uint256"},{"indexed":false,"internalType":"address","name":"eliminadaPor","type":"address"}],"name":"EntradaEliminada","type":"event"},{"anonymous":false,"inputs":[{"indexed":true,"internalType":"uint256","name":"id","type":"uint256"},{"indexed":false,"internalType":"string","name":"clave","type":"string"},{"indexed":true,"internalType":"address","name":"autor","type":"address"}],"name":"EntradaGuardada","type":"event"},{"anonymous":false,"inputs":[{"indexed":true,"internalType":"address","name":"previousOwner","type":"address"},{"indexed":true,"internalType":"address","name":"newOwner","type":"address"}],"name":"OwnershipTransferred","type":"event"},{"inputs":[],"name":"LONGITUD_MAXIMA_VALOR","outputs":[{"internalType":"uint256","name":"","type":"uint256"}],"stateMutability":"view","type":"function"},{"inputs":[{"internalType":"string","name":"clave","type":"string"}],"name":"buscarPorClave","outputs":[{"components":[{"internalType":"uint256","name":"id","type":"uint256"},{"internalType":"string","name":"clave","type":"string"},{"internalType":"string","name":"valor","type":"string"},{"internalType":"address","name":"autor","type":"address"},{"internalType":"uint64","name":"creadoEn","type":"uint64"},{"internalType":"uint64","name":"actualizadoEn","type":"uint64"},{"internalType":"bool","name":"activa","type":"bool"}],"internalType":"struct AlmacenamientoDatos.Entrada","name":"","type":"tuple"}],"stateMutability":"view","type":"function"},{"inputs":[{"internalType":"uint256","name":"id","type":"uint256"}],"name":"eliminar","outputs":[],"stateMutability":"nonpayable","type":"function"},{"inputs":[],"name":"entradasActivas","outputs":[{"internalType":"uint256","name":"","type":"uint256"}],"stateMutability":"view","type":"function"},{"inputs":[{"internalType":"address","name":"autor","type":"address"},{"internalType":"uint256","name":"indice","type":"uint256"},{"internalType":"uint256","name":"cantidad","type":"uint256"}],"name":"entradasDe","outputs":[{"components":[{"internalType":"uint256","name":"id","type":"uint256"},{"internalType":"string","name":"clave","type":"string"},{"internalType":"string","name":"valor","type":"string"},{"internalType":"address","name":"autor","type":"address"},{"internalType":"uint64","name":"creadoEn","type":"uint64"},{"internalType":"uint64","name":"actualizadoEn","type":"uint64"},{"internalType":"bool","name":"activa","type":"bool"}],"internalType":"struct AlmacenamientoDatos.Entrada[]","name":"","type":"tuple[]"}],"stateMutability":"view","type":"function"},{"inputs":[{"internalType":"address","name":"","type":"address"}],"name":"escriturasPorAutor","outputs":[{"internalType":"uint256","name":"","type":"uint256"}],"stateMutability":"view","type":"function"},{"inputs":[{"internalType":"string","name":"clave","type":"string"},{"internalType":"string","name":"valor","type":"string"}],"name":"guardar","outputs":[{"internalType":"uint256","name":"id","type":"uint256"}],"stateMutability":"nonpayable","type":"function"},{"inputs":[{"internalType":"uint256","name":"indice","type":"uint256"},{"internalType":"uint256","name":"cantidad","type":"uint256"}],"name":"listar","outputs":[{"components":[{"internalType":"uint256","name":"id","type":"uint256"},{"internalType":"string","name":"clave","type":"string"},{"internalType":"string","name":"valor","type":"string"},{"internalType":"address","name":"autor","type":"address"},{"internalType":"uint64","name":"creadoEn","type":"uint64"},{"internalType":"uint64","name":"actualizadoEn","type":"uint64"},{"internalType":"bool","name":"activa","type":"bool"}],"internalType":"struct AlmacenamientoDatos.Entrada[]","name":"","type":"tuple[]"}],"stateMutability":"view","type":"function"},{"inputs":[{"internalType":"uint256","name":"id","type":"uint256"}],"name":"obtener","outputs":[{"components":[{"internalType":"uint256","name":"id","type":"uint256"},{"internalType":"string","name":"clave","type":"string"},{"internalType":"string","name":"valor","type":"string"},{"internalType":"address","name":"autor","type":"address"},{"internalType":"uint64","name":"creadoEn","type":"uint64"},{"internalType":"uint64","name":"actualizadoEn","type":"uint64"},{"internalType":"bool","name":"activa","type":"bool"}],"internalType":"struct AlmacenamientoDatos.Entrada","name":"","type":"tuple"}],"stateMutability":"view","type":"function"},{"inputs":[],"name":"owner","outputs":[{"internalType":"address","name":"","type":"address"}],"stateMutability":"view","type":"function"},{"inputs":[],"name":"renounceOwnership","outputs":[],"stateMutability":"nonpayable","type":"function"},{"inputs":[],"name":"totalEntradas","outputs":[{"internalType":"uint256","name":"","type":"uint256"}],"stateMutability":"view","type":"function"},{"inputs":[{"internalType":"address","name":"newOwner","type":"address"}],"name":"transferOwnership","outputs":[],"stateMutability":"nonpayable","type":"function"}],
+  maquina: [{"inputs":[],"stateMutability":"nonpayable","type":"constructor"},{"inputs":[{"internalType":"uint256","name":"cantidad","type":"uint256"}],"name":"CantidadInvalida","type":"error"},{"inputs":[{"internalType":"address","name":"destino","type":"address"},{"internalType":"uint256","name":"cantidad","type":"uint256"}],"name":"EnvioDeFondosFallido","type":"error"},{"inputs":[],"name":"NombreInvalido","type":"error"},{"inputs":[{"internalType":"address","name":"owner","type":"address"}],"name":"OwnableInvalidOwner","type":"error"},{"inputs":[{"internalType":"address","name":"account","type":"address"}],"name":"OwnableUnauthorizedAccount","type":"error"},{"inputs":[{"internalType":"uint256","name":"enviado","type":"uint256"},{"internalType":"uint256","name":"precio","type":"uint256"}],"name":"PagoInsuficiente","type":"error"},{"inputs":[{"internalType":"uint256","name":"precio","type":"uint256"}],"name":"PrecioInvalido","type":"error"},{"inputs":[{"internalType":"uint256","name":"id","type":"uint256"}],"name":"ProductoInactivo","type":"error"},{"inputs":[{"internalType":"uint256","name":"id","type":"uint256"}],"name":"ProductoInexistente","type":"error"},{"inputs":[],"name":"ReentrancyGuardReentrantCall","type":"error"},{"inputs":[],"name":"SinCambioPendiente","type":"error"},{"inputs":[],"name":"SinGananciasQueRetirar","type":"error"},{"inputs":[{"internalType":"uint256","name":"disponible","type":"uint256"}],"name":"SinStockSuficiente","type":"error"},{"anonymous":false,"inputs":[{"indexed":true,"internalType":"address","name":"comprador","type":"address"},{"indexed":false,"internalType":"uint256","name":"cantidad","type":"uint256"}],"name":"CambioReclamado","type":"event"},{"anonymous":false,"inputs":[{"indexed":true,"internalType":"uint256","name":"id","type":"uint256"},{"indexed":false,"internalType":"bool","name":"activo","type":"bool"}],"name":"EstadoCambiado","type":"event"},{"anonymous":false,"inputs":[{"indexed":true,"internalType":"address","name":"propietario","type":"address"},{"indexed":false,"internalType":"uint256","name":"cantidad","type":"uint256"}],"name":"GananciasRetiradas","type":"event"},{"anonymous":false,"inputs":[{"indexed":true,"internalType":"address","name":"previousOwner","type":"address"},{"indexed":true,"internalType":"address","name":"newOwner","type":"address"}],"name":"OwnershipTransferred","type":"event"},{"anonymous":false,"inputs":[{"indexed":true,"internalType":"uint256","name":"id","type":"uint256"},{"indexed":false,"internalType":"uint256","name":"precioAnterior","type":"uint256"},{"indexed":false,"internalType":"uint256","name":"precioNuevo","type":"uint256"}],"name":"PrecioActualizado","type":"event"},{"anonymous":false,"inputs":[{"indexed":true,"internalType":"address","name":"comprador","type":"address"},{"indexed":true,"internalType":"uint256","name":"id","type":"uint256"},{"indexed":false,"internalType":"string","name":"nombre","type":"string"},{"indexed":false,"internalType":"uint256","name":"precioPagado","type":"uint256"},{"indexed":false,"internalType":"uint256","name":"cambioADevolver","type":"uint256"}],"name":"ProductoComprado","type":"event"},{"anonymous":false,"inputs":[{"indexed":true,"internalType":"uint256","name":"id","type":"uint256"},{"indexed":false,"internalType":"string","name":"nombre","type":"string"},{"indexed":false,"internalType":"uint256","name":"precio","type":"uint256"},{"indexed":false,"internalType":"uint256","name":"stock","type":"uint256"}],"name":"ProductoCreado","type":"event"},{"anonymous":false,"inputs":[{"indexed":true,"internalType":"uint256","name":"id","type":"uint256"},{"indexed":false,"internalType":"uint256","name":"cantidad","type":"uint256"},{"indexed":false,"internalType":"uint256","name":"stockTotal","type":"uint256"}],"name":"StockRepuesto","type":"event"},{"inputs":[{"internalType":"uint256","name":"id","type":"uint256"},{"internalType":"uint256","name":"precioNuevo","type":"uint256"}],"name":"actualizarPrecio","outputs":[],"stateMutability":"nonpayable","type":"function"},{"inputs":[{"internalType":"uint256","name":"id","type":"uint256"},{"internalType":"bool","name":"activo","type":"bool"}],"name":"cambiarEstado","outputs":[],"stateMutability":"nonpayable","type":"function"},{"inputs":[{"internalType":"address","name":"","type":"address"}],"name":"cambioPendiente","outputs":[{"internalType":"uint256","name":"","type":"uint256"}],"stateMutability":"view","type":"function"},{"inputs":[{"internalType":"uint256","name":"id","type":"uint256"}],"name":"comprar","outputs":[],"stateMutability":"payable","type":"function"},{"inputs":[{"internalType":"uint256","name":"id","type":"uint256"}],"name":"consultarProducto","outputs":[{"components":[{"internalType":"uint256","name":"id","type":"uint256"},{"internalType":"string","name":"nombre","type":"string"},{"internalType":"uint256","name":"precio","type":"uint256"},{"internalType":"uint256","name":"stock","type":"uint256"},{"internalType":"bool","name":"activo","type":"bool"}],"internalType":"struct MaquinaExpendedora.Producto","name":"","type":"tuple"}],"stateMutability":"view","type":"function"},{"inputs":[{"internalType":"string","name":"nombre","type":"string"},{"internalType":"uint256","name":"precio","type":"uint256"},{"internalType":"uint256","name":"stock","type":"uint256"}],"name":"crearProducto","outputs":[],"stateMutability":"nonpayable","type":"function"},{"inputs":[],"name":"gananciasAcumuladas","outputs":[{"internalType":"uint256","name":"","type":"uint256"}],"stateMutability":"view","type":"function"},{"inputs":[{"internalType":"uint256","name":"desdeId","type":"uint256"},{"internalType":"uint256","name":"hastaId","type":"uint256"}],"name":"listarProductos","outputs":[{"components":[{"internalType":"uint256","name":"id","type":"uint256"},{"internalType":"string","name":"nombre","type":"string"},{"internalType":"uint256","name":"precio","type":"uint256"},{"internalType":"uint256","name":"stock","type":"uint256"},{"internalType":"bool","name":"activo","type":"bool"}],"internalType":"struct MaquinaExpendedora.Producto[]","name":"","type":"tuple[]"}],"stateMutability":"view","type":"function"},{"inputs":[],"name":"owner","outputs":[{"internalType":"address","name":"","type":"address"}],"stateMutability":"view","type":"function"},{"inputs":[],"name":"reclamarCambio","outputs":[],"stateMutability":"nonpayable","type":"function"},{"inputs":[],"name":"renounceOwnership","outputs":[],"stateMutability":"nonpayable","type":"function"},{"inputs":[{"internalType":"uint256","name":"id","type":"uint256"},{"internalType":"uint256","name":"cantidad","type":"uint256"}],"name":"reponerStock","outputs":[],"stateMutability":"nonpayable","type":"function"},{"inputs":[],"name":"retirarGanancias","outputs":[],"stateMutability":"nonpayable","type":"function"},{"inputs":[],"name":"saldoContrato","outputs":[{"internalType":"uint256","name":"","type":"uint256"}],"stateMutability":"view","type":"function"},{"inputs":[],"name":"totalProductos","outputs":[{"internalType":"uint256","name":"","type":"uint256"}],"stateMutability":"view","type":"function"},{"inputs":[{"internalType":"address","name":"newOwner","type":"address"}],"name":"transferOwnership","outputs":[],"stateMutability":"nonpayable","type":"function"}],
+};
+
+const REDES = {
+  1: { nombre: 'Ethereum', explorer: 'https://etherscan.io' },
+  11155111: { nombre: 'Sepolia (práctica)', explorer: 'https://sepolia.etherscan.io' },
+  137: { nombre: 'Polygon', explorer: 'https://polygonscan.com' },
+  80002: { nombre: 'Amoy (Polygon prueba)', explorer: 'https://amoy.polygonscan.com' },
+  84532: { nombre: 'Base Sepolia', explorer: 'https://sepolia.basescan.org' },
+  97: { nombre: 'BSC Testnet', explorer: 'https://testnet.bscscan.com' },
+  31337: { nombre: 'Red local (Anvil)', explorer: null },
+  1337: { nombre: 'Red local (Ganache)', explorer: null },
+};
+function datosRed() { return REDES[Web3.cadenaId] || { nombre: `Red #${Web3.cadenaId ?? '—'}`, explorer: null }; }
+function urlExplorer(hash) { const e = datosRed().explorer; return hash && e ? `${e}/tx/${hash}` : '#'; }
+
+const CLAVE_STORAGE = 'contratos.direcciones.v2';
+
+/* ════════════════════════════════════════════════════════════════════
+   CAPA 2 · Web3 (cartera real con MetaMask)
+   ════════════════════════════════════════════════════════════════════ */
+const Web3 = {
+  proveedor: null, cuenta: null, cadenaId: null, balanceEth: null, modoReal: false,
+  disponible() { return typeof window.ethereum !== 'undefined'; },
+  iniciarDemo() {
+    this.proveedor = null; this.cuenta = DEMO_ADDR; this.balanceEth = '1.5';
+    this.cadenaId = null; this.modoReal = false;
+  },
+  async conectar() {
+    if (!this.disponible()) {
+      mostrarBanner('🦊 <b>No detecté MetaMask.</b> Instálalo gratis desde <a href="https://metamask.io" target="_blank" rel="noopener">metamask.io ↗</a> y recarga la página.', 'rojo');
+      throw new Error('MetaMask no disponible');
+    }
+    this.proveedor = new ethers.BrowserProvider(window.ethereum, 'any');
+    const cuentas = await window.ethereum.request({ method: 'eth_requestAccounts' });
+    this.cuenta = cuentas?.[0] ?? null;
+    const red = await this.proveedor.getNetwork();
+    this.cadenaId = Number(red.chainId);
+    await this.refrescarBalance();
+    this.modoReal = true;
+    window.ethereum.on?.('accountsChanged', async (nuevas) => {
+      this.cuenta = nuevas?.[0] ?? null;
+      if (!this.cuenta) { this.iniciarDemo(); }
+      else { await this.refrescarBalance(); }
+      Interfaz.refrescarCabecera();
+      await App.refrescarTodo();
+    });
+    window.ethereum.on?.('chainChanged', async () => {
+      this.proveedor = new ethers.BrowserProvider(window.ethereum, 'any');
+      const r = await this.proveedor.getNetwork();
+      this.cadenaId = Number(r.chainId);
+      await this.refrescarBalance();
+      Interfaz.refrescarCabecera();
+      await App.refrescarTodo();
+    });
+  },
+  async refrescarBalance() {
+    if (this.proveedor && this.cuenta) {
+      try { this.balanceEth = ethers.formatEther(await this.proveedor.getBalance(this.cuenta)); }
+      catch (_) { this.balanceEth = null; }
+    }
+  },
+  async asegurada() {
+    if (Modo.esDemo()) return;
+    if (!this.proveedor || !this.cuenta) throw new Error('Primero conecta tu cartera con el botón 🦊 de arriba.');
+  }
+};
+
+/* ════════════════════════════════════════════════════════════════════
+   CAPA 2.5 · MODO DEMO (datos de ejemplo en memoria)
+   Permite que la app "haga lo que dice" sin desplegar contratos.
+   ════════════════════════════════════════════════════════════════════ */
+const DEMO_ADDR = '0x1234567890abcdef1234567890abcdef12345678';
+const Modo = {
+  esDemo() {
+    const listo = Web3.modoReal && Web3.proveedor && Web3.cuenta
+      && ethers.isAddress(Contratos.direcciones.token)
+      && ethers.isAddress(Contratos.direcciones.almacenamiento)
+      && ethers.isAddress(Contratos.direcciones.maquina);
+    return !listo;
+  }
+};
+
+const Demo = {
+  estado: null,
+  inicializar() {
+    const ETH = (e) => ethers.parseEther(e);
+    const ahora = BigInt(Math.floor(Date.now() / 1000));
+    this.estado = {
+      maquina: {
+        productos: [
+          { id: 1, nombre: 'Refresco de cola', precio: ETH('0.001'), stock: 8, activo: true },
+          { id: 2, nombre: 'Chocolatina crujiente', precio: ETH('0.0005'), stock: 12, activo: true },
+          { id: 3, nombre: 'Botella de agua', precio: ETH('0.0008'), stock: 5, activo: true },
+          { id: 4, nombre: 'Café caliente', precio: ETH('0.002'), stock: 0, activo: true },
+          { id: 5, nombre: 'Pack de galletas', precio: ETH('0.0015'), stock: 6, activo: false },
+        ],
+        proximoId: 6, ganancias: 0n, saldo: 0n, cambio: {},
+      },
+      token: {
+        nombre: 'Moneda Demo', simbolo: 'DEMO', decimals: 18,
+        totalSupply: ETH('1000'), maximo: ETH('10000'), balances: {},
+      },
+      almacen: { entradas: [], proximoId: 1, maxLongitud: 280n },
+    };
+    this.estado.token.balances[DEMO_ADDR] = ETH('250');
+    const nota = (id, clave, valor) => ({ id, clave, valor, autor: DEMO_ADDR, creadoEn: ahora, actualizadoEn: ahora, activa: true });
+    this.estado.almacen.entradas = [
+      nota(1, 'favorito', 'pizza con piña 🍍'),
+      nota(2, 'música', 'rock clásico 🎸'),
+      nota(3, 'recordatorio', 'estudiar Solidity 📚'),
+    ];
+    this.estado.almacen.proximoId = 4;
+  },
+
+  mockContrato(nombre) {
+    const E = this.estado;
+    const cuenta = () => Web3.cuenta || DEMO_ADDR;
+    const fakeTx = (argsMap = {}) => ({
+      hash: '0xdemo' + Math.random().toString(16).slice(2).padEnd(58, '0').slice(0, 58),
+      _demoArgs: argsMap,
+      wait: async () => ({ status: 1, logs: [] }),
+    });
+    const rev = (n) => { throw new Error('execution reverted: ' + n); };
+    const interfaz = new ethers.Interface(ABIS[nombre]);
+
+    if (nombre === 'maquina') {
+      const M = E.maquina;
+      const findP = (id) => M.productos.find((x) => x.id === Number(id));
+      return {
+        interface: interfaz,
+        owner: async () => cuenta(),
+        totalProductos: async () => BigInt(M.productos.length),
+        gananciasAcumuladas: async () => M.ganancias,
+        saldoContrato: async () => M.saldo,
+        cambioPendiente: async (a) => M.cambio[a] || 0n,
+        listarProductos: async (a, b) => M.productos.filter((p) => p.id >= Number(a) && p.id <= Number(b)).map((p) => ({ ...p })),
+        consultarProducto: async (id) => { const p = findP(id); if (!p) rev('ProductoInexistente'); return { ...p }; },
+        comprar: async (id, { value }) => {
+          const p = findP(id); if (!p) rev('ProductoInexistente');
+          if (!p.activo) rev('ProductoInactivo');
+          if (p.stock <= 0) rev('SinStockSuficiente');
+          if (value < p.precio) rev('PagoInsuficiente');
+          p.stock -= 1;
+          const cambio = value - p.precio;
+          M.cambio[cuenta()] = (M.cambio[cuenta()] || 0n) + cambio;
+          M.saldo += value; M.ganancias += p.precio;
+          return fakeTx({ ProductoComprado: { id: p.id, nombre: p.nombre, precioPagado: p.precio, cambioADevolver: cambio, comprador: cuenta() } });
+        },
+        reclamarCambio: async () => {
+          const c = M.cambio[cuenta()] || 0n; if (c <= 0n) rev('SinCambioPendiente');
+          M.cambio[cuenta()] = 0n; M.saldo -= c;
+          return fakeTx({ CambioReclamado: { comprador: cuenta(), cantidad: c } });
+        },
+        crearProducto: async (nombre, precio, stock) => {
+          if (!nombre || !nombre.trim()) rev('NombreInvalido');
+          if (precio <= 0n) rev('PrecioInvalido');
+          if (stock <= 0n) rev('CantidadInvalida');
+          const id = M.proximoId++;
+          M.productos.push({ id, nombre, precio, stock: Number(stock), activo: true });
+          return fakeTx({ ProductoCreado: { id, nombre, precio, stock: Number(stock) } });
+        },
+        reponerStock: async (id, cantidad) => {
+          const p = findP(id); if (!p) rev('ProductoInexistente');
+          if (cantidad <= 0n) rev('CantidadInvalida');
+          p.stock += Number(cantidad);
+          return fakeTx({ StockRepuesto: { id: p.id, cantidad: Number(cantidad), stockTotal: p.stock } });
+        },
+        actualizarPrecio: async (id, precioNuevo) => {
+          const p = findP(id); if (!p) rev('ProductoInexistente');
+          if (precioNuevo <= 0n) rev('PrecioInvalido');
+          const ant = p.precio; p.precio = precioNuevo;
+          return fakeTx({ PrecioActualizado: { id: p.id, precioAnterior: ant, precioNuevo } });
+        },
+        cambiarEstado: async (id, activo) => {
+          const p = findP(id); if (!p) rev('ProductoInexistente');
+          p.activo = activo;
+          return fakeTx({ EstadoCambiado: { id: p.id, activo } });
+        },
+        retirarGanancias: async () => {
+          if (M.ganancias <= 0n) rev('SinGananciasQueRetirar');
+          const g = M.ganancias; M.ganancias = 0n; M.saldo -= g;
+          return fakeTx({ GananciasRetiradas: { propietario: cuenta(), cantidad: g } });
+        },
+      };
+    }
+    if (nombre === 'token') {
+      const T = E.token;
+      return {
+        interface: interfaz,
+        name: async () => T.nombre,
+        symbol: async () => T.simbolo,
+        decimals: async () => T.decimals,
+        totalSupply: async () => T.totalSupply,
+        suministroMaximo: async () => T.maximo,
+        balanceOf: async (a) => T.balances[a] || 0n,
+        owner: async () => cuenta(),
+        transfer: async (to, value) => {
+          if (!ethers.isAddress(to)) rev('ERC20InvalidReceiver');
+          const bal = T.balances[cuenta()] || 0n;
+          if (value > bal) rev('ERC20InsufficientBalance');
+          T.balances[cuenta()] = bal - value;
+          T.balances[to] = (T.balances[to] || 0n) + value;
+          return fakeTx({ Transfer: { from: cuenta(), to, value } });
+        },
+        quemar: async (value) => {
+          const bal = T.balances[cuenta()] || 0n;
+          if (value > bal) rev('ERC20InsufficientBalance');
+          T.balances[cuenta()] = bal - value;
+          T.totalSupply -= value;
+          return fakeTx({ TokensQuemados: { cuenta: cuenta(), cantidad: value } });
+        },
+        approve: async (gastador, value) => {
+          if (!ethers.isAddress(gastador)) rev('ERC20InvalidSpender');
+          return fakeTx({ Approval: { owner: cuenta(), spender: gastador, value } });
+        },
+        emitir: async (destino, cantidad) => {
+          if (!ethers.isAddress(destino)) rev('ERC20InvalidReceiver');
+          if (T.totalSupply + cantidad > T.maximo) rev('LimiteSuministroExcedido');
+          T.balances[destino] = (T.balances[destino] || 0n) + cantidad;
+          T.totalSupply += cantidad;
+          return fakeTx({ TokensEmitidos: { destino, cantidad, emitidoPor: cuenta() } });
+        },
+      };
+    }
+    if (nombre === 'almacenamiento') {
+      const A = E.almacen;
+      const findE = (id) => A.entradas.find((x) => x.id === Number(id));
+      return {
+        interface: interfaz,
+        owner: async () => cuenta(),
+        LONGITUD_MAXIMA_VALOR: async () => A.maxLongitud,
+        totalEntradas: async () => BigInt(A.entradas.length),
+        entradasActivas: async () => BigInt(A.entradas.filter((e) => e.activa).length),
+        guardar: async (clave, valor) => {
+          if (!clave || !clave.trim()) rev('ClaveVacia');
+          if (!valor || !valor.trim()) rev('ValorVacio');
+          if (valor.length > Number(A.maxLongitud)) rev('ValorDemasiadoLargo');
+          const ahora = BigInt(Math.floor(Date.now() / 1000));
+          const ex = A.entradas.find((e) => e.clave === clave && e.activa);
+          if (ex) { ex.valor = valor; ex.actualizadoEn = ahora; return fakeTx({ EntradaActualizada: { id: ex.id, valorNuevo: valor, autor: cuenta() } }); }
+          const id = A.proximoId++;
+          A.entradas.push({ id, clave, valor, autor: cuenta(), creadoEn: ahora, actualizadoEn: ahora, activa: true });
+          return fakeTx({ EntradaGuardada: { id, clave, autor: cuenta() } });
+        },
+        obtener: async (id) => { const e = findE(id); if (!e) rev('EntradaInexistente'); return { ...e }; },
+        buscarPorClave: async (clave) => { const e = A.entradas.find((x) => x.clave === clave && x.activa); if (!e) rev('EntradaInexistente'); return { ...e }; },
+        listar: async (indice, cantidad) => { const i = Number(indice), c = Number(cantidad); return A.entradas.slice(i, i + c).map((e) => ({ ...e })); },
+        eliminar: async (id) => { const e = findE(id); if (!e || !e.activa) rev('EntradaInexistente'); e.activa = false; return fakeTx({ EntradaEliminada: { id: e.id, eliminadaPor: cuenta() } }); },
+      };
+    }
+  }
+};
+
+/* ════════════════════════════════════════════════════════════════════
+   CAPA 3 · Contratos (decide modo real o demo)
+   ════════════════════════════════════════════════════════════════════ */
+const Contratos = {
+  direcciones: { token: '', almacenamiento: '', maquina: '' },
+  tokenDecimales: 18,
+  cargar() {
+    try { const g = JSON.parse(localStorage.getItem(CLAVE_STORAGE) || '{}'); this.direcciones = { ...this.direcciones, ...g }; } catch (_) {}
+    for (const [k, sel] of Object.entries({ token: '#dirToken', almacenamiento: '#dirAlmacen', maquina: '#dirMaquina' })) {
+      const el = $(sel);
+      if (el) el.value = this.direcciones[k] || '';
+    }
+  },
+  guardarDesdeInputs() {
+    const campos = { token: ['#dirToken', 'Moneda'], almacenamiento: ['#dirAlmacen', 'Bloc de notas'], maquina: ['#dirMaquina', 'Tienda'] };
+    const cand = { ...this.direcciones };
+    for (const [k, [sel, eti]] of Object.entries(campos)) {
+      const el = $(sel); if (!el) continue;
+      const v = el.value.trim();
+      if (v && !ethers.isAddress(v)) throw new Error(`La dirección de "${eti}" no es válida: ${v}`);
+      cand[k] = v;
+    }
+    this.direcciones = cand;
+    localStorage.setItem(CLAVE_STORAGE, JSON.stringify(cand));
+  },
+  instanciar(nombre) {
+    if (Modo.esDemo()) return Demo.mockContrato(nombre);
+    const dir = this.direcciones[nombre];
+    if (!Web3.proveedor) throw new Error('Primero conecta tu cartera con el botón 🦊 de arriba.');
+    if (!dir || !ethers.isAddress(dir)) {
+      const eti = { token: 'la Moneda', almacenamiento: 'el Bloc de notas', maquina: 'la Tienda' };
+      throw new Error(`Falta la dirección de ${eti[nombre]}. Ábrela en "Conectar contratos reales" arriba.`);
+    }
+    return new ethers.Contract(dir, ABIS[nombre], Web3.proveedor);
+  },
+  async instanciaEscritura(nombre) {
+    if (Modo.esDemo()) return Demo.mockContrato(nombre);
+    const c = this.instanciar(nombre);
+    const firmante = await Web3.proveedor.getSigner();
+    return c.connect(firmante);
+  },
+  async confirmar(tx, nombre, evento) {
+    if (Modo.esDemo()) { const recibo = await tx.wait(); return { recibo, argumentos: tx._demoArgs?.[evento] ?? null }; }
+    const contrato = this.instanciar(nombre);
+    const recibo = await tx.wait();
+    let argumentos = null;
+    for (const registro of recibo.logs || []) {
+      try { const p = contrato.interface.parseLog(registro); if (p?.name === evento) argumentos = p.args; } catch (_) {}
+    }
+    return { recibo, argumentos };
+  }
+};
+
+/* ════════════════════════════════════════════════════════════════════
+   CAPA 4 · Lógica por pestaña
+   ════════════════════════════════════════════════════════════════════ */
+const TokenUI = {
+  async refrescar() {
+    const c = Contratos.instanciar('token');
+    const [nombre, simbolo, decimales, total, maximo] = await Promise.all([c.name(), c.symbol(), c.decimals(), c.totalSupply(), c.suministroMaximo()]);
+    Contratos.tokenDecimales = Number(decimales);
+    $('#tokNombre').textContent = nombre;
+    $('#tokSimbolo').textContent = simbolo;
+    const totalFmt = ethers.formatUnits(total, Contratos.tokenDecimales);
+    const maxFmt = ethers.formatUnits(maximo, Contratos.tokenDecimales);
+    $('#tokTotal').textContent = `${totalFmt} ${simbolo}`;
+    $('#tokMaximo').textContent = `${maxFmt} ${simbolo}`;
+    const porc = Number(maximo) > 0 ? (Number(total) / Number(maximo)) * 100 : 0;
+    $('#barraSuministro').style.width = `${Math.min(100, porc).toFixed(1)}%`;
+    $('#txtProgreso').textContent = `Hay ${totalFmt} en uso de un máximo de ${maxFmt} (${porc.toFixed(1)}%).`;
+    const bal = await c.balanceOf(Web3.cuenta);
+    $('#tokBalance').textContent = `${ethers.formatUnits(bal, Contratos.tokenDecimales)} ${simbolo}`;
+    await this.ajustarPropietario(c);
+  },
+  async ajustarPropietario(c) {
+    const prop = await c.owner();
+    const es = Web3.cuenta?.toLowerCase() === prop.toLowerCase();
+    $('#formEmitir').classList.toggle('oculto', !es);
+  },
+  async emitir() {
+    await Web3.asegurada();
+    const c = await Contratos.instanciaEscritura('token');
+    const destino = $('#emDestino').value.trim(); const cantidad = $('#emCantidad').value.trim(); const sim = $('#tokSimbolo').textContent;
+    if (!ethers.isAddress(destino)) throw new Error('La cuenta de destino no es válida.');
+    if (!cantidad || Number(cantidad) <= 0) throw new Error('Escribe cuántas monedas quieres crear.');
+    const ok = await Confirmacion.mostrar('✨ Crear monedas nuevas', `Vas a crear <b>${escapar(cantidad)} ${escapar(sim)}</b> y entregarlas a <b>${acortar(destino)}</b>.`);
+    if (!ok) return false;
+    const tx = await c.emitir(destino, ethers.parseUnits(cantidad, Contratos.tokenDecimales));
+    await Contratos.confirmar(tx, 'token', 'TokensEmitidos');
+    log(`Creadas ${cantidad} ${sim} para ${acortar(destino)}.`, 'ok', tx.hash); toast('Monedas creadas ✨', 'ok');
+    $('#emDestino').value = ''; $('#emCantidad').value = '';
+  },
+  async transferir() {
+    await Web3.asegurada();
+    const c = await Contratos.instanciaEscritura('token');
+    const destino = $('#transDestino').value.trim(); const cantidad = $('#transCantidad').value.trim(); const sim = $('#tokSimbolo').textContent;
+    if (!ethers.isAddress(destino)) throw new Error('La cuenta de destino no es válida.');
+    if (!cantidad || Number(cantidad) <= 0) throw new Error('Escribe cuántas monedas enviar.');
+    const ok = await Confirmacion.mostrar('📨 Enviar monedas', `Vas a enviar <b>${escapar(cantidad)} ${escapar(sim)}</b> a <b>${acortar(destino)}</b>.`);
+    if (!ok) return false;
+    const tx = await c.transfer(destino, ethers.parseUnits(cantidad, Contratos.tokenDecimales));
+    await tx.wait();
+    log(`Enviadas ${cantidad} ${sim} a ${acortar(destino)}.`, 'ok', tx.hash); toast('¡Monedas enviadas! 📨', 'ok');
+    $('#transDestino').value = ''; $('#transCantidad').value = '';
+  },
+  async quemar() {
+    await Web3.asegurada();
+    const c = await Contratos.instanciaEscritura('token');
+    const cantidad = $('#quemarCantidad').value.trim(); const sim = $('#tokSimbolo').textContent;
+    if (!cantidad || Number(cantidad) <= 0) throw new Error('Escribe cuántas monedas destruir.');
+    const ok = await Confirmacion.mostrar('🔥 Destruir monedas', `Vas a <b>destruir ${escapar(cantidad)} ${escapar(sim)}</b> de tu saldo. <b>No se puede deshacer</b>.`);
+    if (!ok) return false;
+    const tx = await c.quemar(ethers.parseUnits(cantidad, Contratos.tokenDecimales));
+    await tx.wait();
+    log(`Destruidas ${cantidad} ${sim}.`, 'ok', tx.hash); toast('Monedas destruidas 🔥', 'ok');
+    $('#quemarCantidad').value = '';
+  },
+  async aprobar() {
+    await Web3.asegurada();
+    const c = await Contratos.instanciaEscritura('token');
+    const gastador = $('#aprGastador').value.trim(); const cantidad = $('#aprCantidad').value.trim(); const sim = $('#tokSimbolo').textContent;
+    if (!ethers.isAddress(gastador)) throw new Error('La cuenta que quieres autorizar no es válida.');
+    if (!cantidad || Number(cantidad) <= 0) throw new Error('Escribe la cantidad máxima.');
+    const ok = await Confirmacion.mostrar('✍️ Autorizar gasto', `Vas a permitir que <b>${acortar(gastador)}</b> gaste hasta <b>${escapar(cantidad)} ${escapar(sim)}</b> de tu cuenta.`);
+    if (!ok) return false;
+    const tx = await c.approve(gastador, ethers.parseUnits(cantidad, Contratos.tokenDecimales));
+    await tx.wait();
+    log(`Autorizado ${acortar(gastador)} a gastar hasta ${cantidad} ${sim}.`, 'ok', tx.hash); toast('Autorización concedida ✍️', 'ok');
+    $('#aprGastador').value = ''; $('#aprCantidad').value = '';
+  }
+};
+
+/* ════════════════════════════════════════════════════════════════════
+   CAPA 5 · Render, eventos y arranque
+   ════════════════════════════════════════════════════════════════════ */
+const EMOJIS = ['🥤','🍫','🍪','☕','🍔','🍕','🥪','🌮','🍿','🍩','🧃','🍬','🧋','🥨','🧀','🌭','🥐','🍰','🍵','🥗'];
+function emojiPara(nombre, id) {
+  const n = (nombre || '').toLowerCase();
+  if (/cola|refresco|soda|coca|pepsi/.test(n)) return '🥤';
+  if (/chocolat/.test(n)) return '🍫';
+  if (/galleta|cookie/.test(n)) return '🍪';
+  if (/café|cafe|coffee/.test(n)) return '☕';
+  if (/burger|hamburguesa/.test(n)) return '🍔';
+  if (/pizza/.test(n)) return '🍕';
+  if (/agua|water/.test(n)) return '💧';
+  if (/cervez|beer/.test(n)) return '🍺';
+  if (/zumo|juice|nectar/.test(n)) return '🧃';
+  return EMOJIS[Number(id) % EMOJIS.length];
+}
+
+const Interfaz = {
+  refrescarCabecera() {
+    const real = Web3.modoReal;
+    const linea = $('#estadoLinea');
+    if (real && !Modo.esDemo()) {
+      linea.className = 'estado-linea real';
+      linea.textContent = `✅ Modo real conectado a ${datosRed().nombre}.`;
+    } else if (real && Modo.esDemo()) {
+      linea.className = 'estado-linea demo';
+      linea.textContent = '🧪 Modo demo: conectaste tu cartera, pero faltan las direcciones de los contratos (más arriba).';
+    } else {
+      linea.className = 'estado-linea demo';
+      linea.textContent = '🧪 Modo demo: explora sin dinero real. Conecta tu cartera para usar los contratos de verdad.';
+    }
+    $('#btnConectar').textContent = real ? '✅ Cartera conectada' : '🦊 Conectar cartera real';
+    if (Web3.cuenta) {
+      $('#chipCuenta').innerHTML = `Cuenta: <b>${acortar(Web3.cuenta)}</b>`;
+      $('#chipBalance').innerHTML = `ETH: <b>${Web3.balanceEth ? Number(Web3.balanceEth).toFixed(4) : '—'}</b>`;
+    }
+  },
+  renderProductos(ps) {
+    const c = $('#listaProductos');
+    if (!ps?.length) { c.innerHTML = '<p class="nota">No hay productos para mostrar.</p>'; return; }
+    c.innerHTML = ps.map((p) => {
+      const estado = p.activo ? '<span class="insignia activa">En venta</span>' : '<span class="insignia inactiva">Fuera de venta</span>';
+      const stock = Number(p.stock);
+      const sin = stock === 0 || !p.activo;
+      const stockTxt = sin ? '<span class="insignia inactiva">Sin stock</span>' : `<span class="detalle">${stock} ud${stock === 1 ? '' : 's'}</span>`;
+      return `<div class="producto"><div class="cabecera-producto"><div class="avatar">${emojiPara(p.nombre, p.id)}</div><div class="info"><span class="num">#${p.id}</span><strong>${escapar(p.nombre)}</strong></div>${estado}</div><p class="precio">${ethers.formatEther(p.precio)} ETH <span class="detalle">· ${stockTxt}</span></p><div class="compra"><input type="text" inputmode="decimal" class="entrada-pago" data-id="${p.id}" value="${ethers.formatEther(p.precio)}" ${sin ? 'disabled' : ''}><button class="boton" data-comprar="${p.id}" ${sin ? 'disabled' : ''}>🛒 Comprar</button></div><p class="ayuda">¿Pagas de más? Te devolvemos la diferencia.</p></div>`;
+    }).join('');
+  },
+  renderEntradas(es, titulo) {
+    const c = $('#almacenResultados');
+    if (!es?.length) { c.innerHTML = `<p class="nota">${escapar(titulo)} · sin resultados.</p>`; return; }
+    const filas = es.map((e) => `<tr><td>#${e.id}</td><td><b>${escapar(e.clave)}</b></td><td>${escapar(e.valor)}</td><td>${escapar(acortar(e.autor))}</td><td>${new Date(Number(e.actualizadoEn) * 1000).toLocaleString('es')}</td><td>${e.activa ? '<span class="insignia activa">Activa</span>' : '<span class="insignia borrada">Borrada</span>'}</td></tr>`).join('');
+    c.innerHTML = `<p class="nota">${escapar(titulo)}</p><div class="tabla-envoltorio"><table><thead><tr><th>#</th><th>Clave</th><th>Valor</th><th>Autor</th><th>Actualizada</th><th>Estado</th></tr></thead><tbody>${filas}</tbody></table></div>`;
+  }
+};
+
+const App = {
+  async refrescarTodo() {
+    try {
+      await Promise.allSettled([TokenUI.refrescar()]);
+      ocultarBanner();
+    } catch (e) {
+      const m = textoError(e);
+      if (/Falta la dirección|Primero conecta/.test(m)) mostrarBanner(`⚙️ ${escapar(m)}`);
+      else toast(m, 'error');
+    }
+  },
+  async conectar() {
+    try {
+      await Web3.conectar();
+      Interfaz.refrescarCabecera();
+      log(`Cartera conectada: ${acortar(Web3.cuenta)} en ${datosRed().nombre}.`, 'ok');
+      toast('¡Cartera conectada! 🦊', 'ok');
+      await this.refrescarTodo();
+      if (Modo.esDemo()) mostrarBanner('🦊 Conectaste tu cartera. Para pasar a <b>modo real</b>, pega la dirección del contrato en "Conectar contratos reales" (más arriba) y pulsa Guardar.', 'azul');
+    } catch (e) {
+      if (e.message !== 'MetaMask no disponible') toast(textoError(e), 'error');
+    }
+  },
+  async accionSegura(nombreAccion, fn) {
+    // Deshabilita los botones de la pantalla para evitar doble-clic, pero
+    // respeta los botones del modal de confirmación (#modalFondo) para que
+    // el usuario pueda confirmar o cancelar.
+    const botones = Array.from(document.querySelectorAll('button:not([disabled])')).filter((b) => !b.closest('#modalFondo'));
+    const antes = botones.map((b) => ({ b, d: b.disabled }));
+    botones.forEach((b) => (b.disabled = true));
+    try {
+      const r = await fn();
+      if (r === false) toast('Acción cancelada.', 'info');
+    } catch (e) {
+      const m = textoError(e); toast(m, 'error'); log(`Error en ${nombreAccion}: ${m}`, 'error');
+    } finally {
+      antes.forEach(({ b, d }) => (b.disabled = d));
+      await this.refrescarTodo();
+      if (Web3.modoReal) { await Web3.refrescarBalance(); Interfaz.refrescarCabecera(); }
+    }
+  },
+  toggleDesplegable(cabId, cuerpoId) {
+    const cuerpo = document.getElementById(cuerpoId);
+    const flecha = document.querySelector(`#${cabId} .flecha`);
+    const oculto = cuerpo.classList.contains('oculto');
+    cuerpo.classList.toggle('oculto', !oculto);
+    if (flecha) flecha.textContent = oculto ? '▴' : '▾';
+  },
+  iniciarEventos() {
+    $('#btnConectar').addEventListener('click', () => this.conectar());
+    $('#btnGuardarDirecciones').addEventListener('click', () =>
+      this.accionSegura('guardar direcciones', async () => {
+        Contratos.guardarDesdeInputs();
+        log('Direcciones guardadas.', 'ok'); toast('Direcciones guardadas 💾', 'ok');
+        if (Web3.modoReal) { await this.refrescarTodo(); Interfaz.refrescarCabecera(); }
+        else toast('Conecta tu cartera para activar el modo real.', 'info');
+      }));
+    $('#btnRefrescar').addEventListener('click', async () => {
+      if (Web3.modoReal) await Web3.refrescarBalance();
+      await this.refrescarTodo(); Interfaz.refrescarCabecera(); toast('Datos actualizados 🔄', 'info');
+    });
+
+    $('#cabAyuda').addEventListener('click', () => this.toggleDesplegable('cabAyuda', 'cuerpoAyuda'));
+    $('#cabConfig').addEventListener('click', () => this.toggleDesplegable('cabConfig', 'cuerpoConfig'));
+    $('#cabRegistro').addEventListener('click', () => this.toggleDesplegable('cabRegistro', 'cuerpoRegistro'));
+
+
+    $('#modalConfirmar').addEventListener('click', () => Confirmacion._resolverValor(true));
+    $('#modalCancelar').addEventListener('click', () => Confirmacion._resolverValor(false));
+    $('#modalFondo').addEventListener('click', (e) => { if (e.target.id === 'modalFondo') Confirmacion._resolverValor(false); });
+
+
+    $('#formEmitir').addEventListener('submit', (e) => { e.preventDefault(); this.accionSegura('emitir monedas', () => TokenUI.emitir()); });
+    $('#formTransferir').addEventListener('submit', (e) => { e.preventDefault(); this.accionSegura('enviar monedas', () => TokenUI.transferir()); });
+    $('#formQuemar').addEventListener('submit', (e) => { e.preventDefault(); this.accionSegura('destruir monedas', () => TokenUI.quemar()); });
+    $('#formAprobar').addEventListener('submit', (e) => { e.preventDefault(); this.accionSegura('autorizar gasto', () => TokenUI.aprobar()); });
+
+  }
+};
+
+window.addEventListener('DOMContentLoaded', () => {
+  if (typeof ethers === 'undefined') {
+    mostrarBanner('📡 No se pudo cargar <b>ethers.js</b> (necesita internet). La app no funcionará hasta que recargues con conexión.', 'rojo');
+  }
+  Demo.inicializar();
+  Contratos.cargar();
+  Web3.iniciarDemo();
+  App.iniciarEventos();
+  Interfaz.refrescarCabecera();
+  App.refrescarTodo();
+
+  if (Web3.disponible()) {
+    (async () => {
+      try {
+        const c = await window.ethereum.request({ method: 'eth_accounts' });
+        if (c?.length) {
+          await Web3.conectar(); Interfaz.refrescarCabecera(); await App.refrescarTodo();
+          if (Modo.esDemo()) mostrarBanner('🦊 Tu cartera estaba conectada. Para <b>modo real</b>, pega la dirección del contrato en "Conectar contratos reales".', 'azul');
+        }
+      } catch (_) {}
+    })();
+  }
+  log('App lista en modo demo. Explora la moneda.');
+});
+</script>
+</body>
+</html>
